@@ -2,7 +2,7 @@
 
 **A local-first workbench for importing, optimizing, evaluating, and comparing language models.** ITQAN brings model files, conversion and quantization tools, inference measurements, and experiment results into one Windows-friendly application. It helps users measure what changes when a model is converted or quantized, and what that costs in quality, speed, memory, and disk.
 
-> **Project status:** local model optimization, paired evaluation, the interactive results dashboard, bounded local dataset upload/discovery, durable safe workflow defaults, normalized run persistence, saved experiments linked to completed analysis jobs, and operation-profile JSON import/export are implemented. Flyway migration V8 backfills terminal evaluation and benchmark jobs into normalized run history at the next app startup. Dataset uploads accept only JSONL/TXT and are bounded to 256 MiB. A clean-machine Windows install and full release acceptance have not been performed; optional integrations and offline workflows also need end-to-end acceptance. See the [implementation checklist](CHECKLIST.md) and [release report](docs/release-report.md). Do not treat this checkout as production-ready.
+> **Project status:** local model optimization, paired evaluation, the dashboard, bounded dataset upload/discovery, durable jobs, normalized run history, saved experiments, and profile import/export are implemented. Flyway V8 backfills terminal evaluation and benchmark jobs into normalized run history at startup; dataset uploads accept JSONL/TXT up to 256 MiB. Clean-machine Windows installation, optional integrations, and offline workflows still need end-to-end acceptance. See the [release report](docs/release-report.md) and [acceptance matrix](docs/testing/acceptance-matrix.md).
 
 ## What it does
 
@@ -57,8 +57,7 @@ See the [user guide](docs/user-guide/README.md) for click-by-click workflows and
 | [`scripts/`](scripts/README.md) | Release packaging and evaluation-data preparation helpers |
 | [`.github/`](.github/README.md) | CI workflow definitions and automation notes |
 | [`docs/`](docs/README.md) | Architecture, API, schema, installation, user, model-format, testing, and release documentation |
-| [`MASTER_BUILD_PROMPT.md`](MASTER_BUILD_PROMPT.md) | Full product requirements and acceptance contract |
-| [`CHECKLIST.md`](CHECKLIST.md) | Current verification evidence and outstanding acceptance items |
+| [`docs/testing/acceptance-matrix.md`](docs/testing/acceptance-matrix.md) | Feature evidence and outstanding acceptance items |
 
 Every source/project folder has its own README describing that part's purpose, direct contents, and relationship to its parent. Generated assets, caches, virtual environments, build outputs, and the user's runtime data are excluded because they are not source modules. The architecture guide contains component use case diagrams and relationship diagrams with cardinality, aggregation, and composition.
 

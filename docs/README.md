@@ -16,4 +16,4 @@ The documentation reader and maintainer cases are described in [the documentatio
 | `model-formats/` | Format scope, inspection support, and execution limitations. |
 | `testing/` | Commands, sample evaluation workflow, acceptance matrix and test evidence. |
 
-The source-of-truth product scope is [`MASTER_BUILD_PROMPT.md`](../MASTER_BUILD_PROMPT.md); current implementation status is [`CHECKLIST.md`](../CHECKLIST.md). Requirements are not accepted merely because they appear in documentation: consult the evidence columns in the acceptance matrix.
+Architecture and API documentation describes the implemented system; consult the [acceptance matrix](testing/acceptance-matrix.md) and [release report](release-report.md) for evidence and known gaps. A documented capability is not proof that its live workflow has been accepted.

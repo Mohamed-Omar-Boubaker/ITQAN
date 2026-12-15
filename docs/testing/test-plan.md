@@ -1,6 +1,6 @@
 # Test plan
 
-This document gives a safe order for developers and maintainers. Do not start expensive model evaluations just to smoke-test a code edit; use unit tests or the tiny fixture where appropriate. Preserve the user's model/data directory. The full product contract is [the master build prompt](../../MASTER_BUILD_PROMPT.md), and current evidence is in [the acceptance matrix](acceptance-matrix.md).
+This document gives a safe order for developers and maintainers. Do not start expensive model evaluations just to smoke-test a code edit; use unit tests or the tiny fixture where appropriate. Preserve the user's model/data directory. Current feature evidence and remaining acceptance work are in the [acceptance matrix](acceptance-matrix.md).
 
 ## 1. Static and unit checks
 

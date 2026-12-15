@@ -19,4 +19,4 @@ Model weights, dataset content, prompts, generated samples, and job outputs are 
 
 ## Status
 
-This document explains the intended controls and code architecture; it is not a security audit. Clean Windows install, threat-path review, offline acceptance, and full workflow tests must be tracked as completed only when actually exercised. The authoritative requirements are in [`MASTER_BUILD_PROMPT.md`](../../MASTER_BUILD_PROMPT.md).
+This document explains the intended controls and code architecture; it is not a security audit. Clean Windows install, threat-path review, offline acceptance, and full workflow tests must be tracked as completed only when actually exercised. Current feature evidence and remaining acceptance work are in the [acceptance matrix](../testing/acceptance-matrix.md).

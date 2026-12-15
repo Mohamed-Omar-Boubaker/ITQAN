@@ -6,9 +6,7 @@
 .editorconfig
 LICENSE
 README.md
-MASTER_BUILD_PROMPT.md
 CHANGELOG.md
-CHECKLIST.md
 
 docs/architecture/overview.md
 docs/architecture/adapter-engine-model.md

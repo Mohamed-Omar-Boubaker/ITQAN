@@ -109,4 +109,4 @@ The dataset endpoint accepts `.jsonl` and `.txt` only, with a maximum file size 
 
 ## Acceptance status
 
-The installer, launcher, database setup, and migrations are implemented. This source checkout has not yet been installed on a separate clean Windows machine/profile; this guide is the reproducible procedure for that acceptance run. Do not describe clean-machine or full release acceptance as passed until that run is completed. See [the implementation checklist](../../CHECKLIST.md) and [dependency notes](dependencies.md).
+The installer, launcher, database setup, and migrations are implemented. This source checkout has not yet been installed on a separate clean Windows machine/profile; this guide is the reproducible procedure for that acceptance run. Do not describe clean-machine or full release acceptance as passed until that run is completed. See the [acceptance matrix](../testing/acceptance-matrix.md) and [dependency notes](dependencies.md).

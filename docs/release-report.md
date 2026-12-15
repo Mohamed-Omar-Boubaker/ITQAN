@@ -4,7 +4,7 @@
 
 This checkout is **not a fully accepted release**. The current-source backend was rebuilt and restarted on the user's Windows installation. Java, PostgreSQL 16.16, and Python engine report `UP`; startup applied Flyway migrations V3–V7. Read-only API requests for experiments, datasets, settings preferences, format capabilities, jobs, and models succeeded. The Windows ZIP contains the executable backend JAR and refreshed dashboard assets. This is a development source package, not clean-machine acceptance.
 
-The paired Qwen3-0.6B F16 vs Q4_K_M MMLU job completed on 50 sampled questions, one repetition. See [`CHECKLIST.md`](../CHECKLIST.md) for exact measured results and limits. The confidence interval includes zero; this is not a general quality claim.
+The paired Qwen3-0.6B F16 vs Q4_K_M MMLU job completed on 50 sampled questions, one repetition. See the [acceptance matrix](testing/acceptance-matrix.md) for measured results and limits. The confidence interval includes zero; this is not a general quality claim.
 
 The current feature pass added dataset/run/settings/experiment/profile workflows, bounded dataset upload, retry lineage, Java-persisted job logs, full-history paging, format capability reporting, artifact lineage display, and server-side comparison/CSV/JSON export. Current builds and automated suites passed. A source recount found zero empty Java, TypeScript/TSX, or non-package Python source files.
 
@@ -52,7 +52,7 @@ The current feature pass added dataset/run/settings/experiment/profile workflows
 
 ## Launch after prerequisites
 
-Follow [the Windows installation guide](installation/windows.md), configure PostgreSQL and `deployment/windows/config.env`, install/configure optional llama.cpp and Ollama as needed, then use `deployment/windows/start-llmforge.bat`. See [the checklist](../CHECKLIST.md) for current status and remaining acceptance work.
+Follow [the Windows installation guide](installation/windows.md), configure PostgreSQL and `deployment/windows/config.env`, install/configure optional llama.cpp and Ollama as needed, then use `deployment/windows/start-llmforge.bat`. See the [acceptance matrix](testing/acceptance-matrix.md) for current status and remaining acceptance work.
 
 ## Update — 2026-12-15
 
