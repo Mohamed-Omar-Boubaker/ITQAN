@@ -1,0 +1,3 @@
+# Evaluation feature
+
+Collects task, artifact, dataset/sample, generation, repetition, and scoring configuration for supported evaluation jobs. The dataset catalog discovers `.jsonl`/`.txt` files, registers existing data-root paths, and provides a bounded local upload with progress. SHA-256 and size metadata persist; selected relative paths go through Python preflight before runs. Metric choice must fit the task, and comparisons require matching settings. See [paired evaluation runbook](../../../../docs/testing/generation-evaluation.md) and [metric limitations](../../../../docs/architecture/use-cases.md#1-react-user-interface).

@@ -1,0 +1,36 @@
+# build / deps
+node_modules/
+frontend/.npm-cache/
+frontend/dist/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+backend/target/
+.tools/
+backend/src/main/resources/static/*
+!backend/src/main/resources/static/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+# local config & secrets
+.env
+.env.*
+!.env.example
+*.local.env
+deployment/windows/config.env
+# runtime data never belongs in git
+LLMForgeData/
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.pt
+*.pth
+*.log
+*.pid
+*.lock
+dist-release/

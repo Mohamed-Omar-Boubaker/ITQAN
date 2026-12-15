@@ -1,0 +1,3 @@
+# Optional extra: evaluation metrics (not required for quantization).
+rouge-score
+jsonschema

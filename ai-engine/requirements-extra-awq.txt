@@ -1,0 +1,2 @@
+# Optional extra: AWQ engine. Requires a CUDA-capable GPU and a matching torch build.
+autoawq

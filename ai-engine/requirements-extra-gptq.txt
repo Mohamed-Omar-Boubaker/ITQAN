@@ -1,0 +1,3 @@
+# Optional extra: GPTQ engine. Requires a CUDA-capable GPU and a matching torch build.
+# Install torch separately from https://pytorch.org first, then pick one GPTQ library.
+gptqmodel

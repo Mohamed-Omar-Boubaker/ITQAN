@@ -1,0 +1,3 @@
+package com.llmforge.job.domain;
+
+public enum JobType { IMPORT, QUANTIZE, CONVERT, COPY, OPTIMIZE, EVALUATE, BENCHMARK, OLLAMA_PULL, OLLAMA_CREATE, HF_DOWNLOAD }

@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ITQAN Local Model Studio",
+  "short_name": "ITQAN",
+  "description": "Local model import, quantization, evaluation, and benchmarking.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111820",
+  "theme_color": "#111820",
+  "icons": [
+    {
+      "src": "/llmforge-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

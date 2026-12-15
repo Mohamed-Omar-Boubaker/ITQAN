@@ -1,0 +1,4 @@
+{"id":"smoke-exact-1","prompt":"Return only the word blue.","task_type":"exact_match","reference":"blue"}
+{"id":"smoke-f1-1","prompt":"Return these three colors: red, blue, green.","task_type":"token_f1","reference":"red blue green"}
+{"id":"smoke-json-1","prompt":"Return a JSON object with the key ready and boolean value true. Return JSON only.","task_type":"json_valid","required_keys":["ready"]}
+{"id":"smoke-human-1","prompt":"In one sentence, explain why test results should not be inferred from training data.","task_type":"human_review"}

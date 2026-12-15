@@ -1,0 +1,5 @@
+# Flyway migrations
+
+Versioned SQL migrations are the schema source of truth. Hibernate validates mapped entities against the migrated schema; it must not silently create or mutate production tables. Add a forward migration for schema changes instead of editing already-applied migrations.
+
+`V1` defines artifacts/files, profiles, jobs/logs, dataset and run records, experiment membership, and settings. `V2` adds artifact findings/provenance and runtime capability snapshots. `V3` links normalized evaluation/benchmark rows to source jobs and supports Ollama benchmark records without a registered local artifact. `V4` links experiments to completed analysis jobs without transferring their ownership. `V5` adds nullable job retry lineage with `ON DELETE SET NULL`; retry children remain independent jobs. `V6` adds a durable Python-log cursor to each job so Java can persist log entries without duplicating them. See [`docs/database/erd.md`](../../../../../../docs/database/erd.md) for current relationships and delete semantics.
