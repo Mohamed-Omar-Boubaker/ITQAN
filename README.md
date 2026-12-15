@@ -1,6 +1,6 @@
-# LLMForge
+# ITQAN
 
-**A local-first workbench for understanding, optimizing, evaluating, and comparing language models.** LLMForge brings model files, conversion and quantization tools, inference measurements, and experiment results into one Windows-friendly application. Its goal is to help a practitioner answer a practical question with measured evidence: *what changes when this model is converted or quantized, and what does that change cost in quality, speed, memory, and disk?*
+**A local-first workbench for importing, optimizing, evaluating, and comparing language models.** ITQAN brings model files, conversion and quantization tools, inference measurements, and experiment results into one Windows-friendly application. It helps users measure what changes when a model is converted or quantized, and what that costs in quality, speed, memory, and disk.
 
 > **Project status:** local model optimization, paired evaluation, the interactive results dashboard, bounded local dataset upload/discovery, durable safe workflow defaults, normalized run persistence, saved experiments linked to completed analysis jobs, and operation-profile JSON import/export are implemented. Flyway migration V8 backfills terminal evaluation and benchmark jobs into normalized run history at the next app startup. Dataset uploads accept only JSONL/TXT and are bounded to 256 MiB. A clean-machine Windows install and full release acceptance have not been performed; optional integrations and offline workflows also need end-to-end acceptance. See the [implementation checklist](CHECKLIST.md) and [release report](docs/release-report.md). Do not treat this checkout as production-ready.
 
