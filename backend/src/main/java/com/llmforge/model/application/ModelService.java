@@ -107,15 +107,24 @@ public class ModelService {
             if (artifact.getSourceType() == com.llmforge.model.domain.SourceType.OLLAMA) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Ollama models are managed by Ollama. Remove them from the Ollama models page.");
             }
-            if (artifacts.existsByParentArtifact_IdAndIdNotIn(artifact.getId(), ids)
-                    || isReferenced("SELECT EXISTS (SELECT 1 FROM job WHERE input_artifact_id = ?)", artifact.getId())
-                    || isReferenced("SELECT EXISTS (SELECT 1 FROM evaluation_run WHERE artifact_id = ?)", artifact.getId())
-                    || isReferenced("SELECT EXISTS (SELECT 1 FROM benchmark_run WHERE artifact_id = ?)", artifact.getId())
-                    || isReferenced("SELECT EXISTS (SELECT 1 FROM experiment_artifact WHERE artifact_id = ?)", artifact.getId())) {
+            if (artifacts.existsByParentArtifact_IdAndIdNotIn(artifact.getId(), ids)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "“" + artifact.getDisplayName() + "” is used by a job, evaluation, benchmark, experiment, or derived model. Delete those references first.");
+                        "“" + artifact.getDisplayName() + "” has a derived model that is not selected. Select the derived model too or delete it first.");
+            }
+            if (isReferenced("SELECT EXISTS (SELECT 1 FROM job WHERE input_artifact_id = ?)", artifact.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "“" + artifact.getDisplayName() + "” is still used by a job. Delete that job before deleting this model.");
             }
             collectSafeFiles(artifact, root, filesToRemove, directoriesToPrune);
+        }
+
+        // Analysis rows require an artifact foreign key. Remove model-specific history and
+        // experiment memberships in the same transaction so users can delete imported models
+        // without leaving the model library in a permanently blocked state.
+        for (UUID id : ids) {
+            jdbc.update("DELETE FROM evaluation_run WHERE artifact_id = ?", id);
+            jdbc.update("DELETE FROM benchmark_run WHERE artifact_id = ?", id);
+            jdbc.update("DELETE FROM experiment_artifact WHERE artifact_id = ?", id);
         }
 
         List<com.llmforge.model.domain.ModelArtifact> deleteOrder = new ArrayList<>(selected);

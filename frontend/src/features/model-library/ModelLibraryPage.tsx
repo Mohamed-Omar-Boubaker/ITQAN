@@ -28,6 +28,7 @@ export default function ModelLibraryPage() {
     void client.invalidateQueries({ queryKey: ['models'] })
     void client.invalidateQueries({ queryKey: ['jobs'] })
     void client.invalidateQueries({ queryKey: ['job-history'] })
+    void client.invalidateQueries({ queryKey: ['experiments'] })
   } })
   const toggleAll = () => setSelected((current) => {
     const next = new Set(current)
@@ -37,7 +38,7 @@ export default function ModelLibraryPage() {
   })
   const deleteSelected = () => {
     const ids = [...selected]
-    if (ids.length && window.confirm(`Permanently delete ${ids.length} selected model record${ids.length === 1 ? '' : 's'} and its files from this device? Models used by jobs, evaluations, benchmarks, experiments, or derived models are protected.`)) remove.mutate(ids)
+    if (ids.length && window.confirm(`Permanently delete ${ids.length} selected model record${ids.length === 1 ? '' : 's'} and its files from this device? Linked evaluation and benchmark history will also be deleted, and experiment model links will be removed. Models still used by jobs or unselected derived models must be deleted from those first.`)) remove.mutate(ids)
   }
 
   return (
