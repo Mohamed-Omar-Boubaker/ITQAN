@@ -37,3 +37,32 @@
 .copy-button[data-copied="true"] .copy-svg{display:none}
 .copy-button[data-copied="true"] .check-svg{display:block}
 @media(max-width:680px){.install-section{padding:32px 0 50px;scroll-margin-top:74px}.install-section .section-heading h2{font-size:27px}.install-requirements{padding:15px}.install-requirements p,.install-requirements small{font-size:10px}.install-steps{grid-template-columns:1fr;gap:10px}.install-step{padding:15px}.install-step-content{font-size:11px}.install-instructions>li{padding:13px;font-size:11px}.install-command pre{font-size:9px;padding:10px}}
+/* Install timeline styled after the supplied landing-page reference */
+.install-section{padding:54px 0 82px}
+.install-section .section-heading{max-width:none;margin:0 auto 34px;text-align:center}
+.install-section .section-heading .section-kicker{padding:5px 18px;border:1px solid rgba(55,145,255,.45);border-radius:999px;background:linear-gradient(100deg,rgba(0,125,255,.13),rgba(73,57,255,.14));font-size:13px;letter-spacing:.14em;color:#58c9ff}
+.install-section .section-heading h2{margin:14px 0 2px;font-size:clamp(38px,5vw,58px);line-height:1.1;letter-spacing:-.055em}
+.install-section .section-heading h2 span{background:linear-gradient(100deg,#55d5ff,#367bff 60%,#8f63ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.install-section .section-heading p{max-width:none;margin:6px auto 0;color:#b9c8e7;font-size:clamp(15px,2vw,20px)}
+.install-steps.install-instructions{position:relative;display:grid;grid-template-columns:1fr;gap:14px;width:min(100%,980px);margin:0 auto;padding:0 0 0 56px;list-style:none;counter-reset:install-step}
+.install-instructions:before{content:"";position:absolute;z-index:0;left:21px;top:27px;bottom:27px;width:2px;background:linear-gradient(180deg,#11d8ff,#267dff 48%,#603bff);box-shadow:0 0 12px rgba(0,160,255,.65)}
+.install-instructions>li.install-card{counter-increment:install-step;position:relative;min-width:0;min-height:112px;display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:18px;padding:20px 23px 20px 25px;border:1px solid rgba(74,102,190,.27);border-radius:24px;background:linear-gradient(110deg,rgba(12,27,62,.88),rgba(11,20,56,.85) 72%,rgba(25,18,78,.87));box-shadow:inset 0 1px rgba(190,215,255,.035),0 12px 32px rgba(0,0,0,.12);transition:border-color .22s,box-shadow .22s,transform .22s}
+.install-instructions>li.install-card:before{content:counter(install-step);position:absolute;z-index:2;left:-79px;top:50%;width:42px;height:42px;display:grid;place-items:center;transform:translateY(-50%);border:3px solid #247fff;border-radius:50%;background:#071630;color:#f5f8ff;font-size:22px;font-weight:700;line-height:1;box-shadow:0 0 0 4px rgba(8,21,54,.9),0 0 18px rgba(27,145,255,.35)}
+.install-instructions>li.install-card:first-child{border-color:rgba(24,209,255,.82);background:linear-gradient(105deg,rgba(3,42,99,.91),rgba(7,21,59,.9) 70%,rgba(38,23,116,.92));box-shadow:inset 0 0 32px rgba(12,151,255,.13),0 0 26px rgba(0,158,255,.17),0 0 32px rgba(104,61,255,.12)}
+.install-instructions>li.install-card:first-child:before{border-color:#21cfff;background:linear-gradient(145deg,#10aaff,#2357ed);box-shadow:0 0 0 4px rgba(8,21,54,.92),0 0 23px rgba(13,190,255,.65)}
+.install-card:hover{transform:translateY(-2px);border-color:rgba(74,170,255,.55);box-shadow:inset 0 0 26px rgba(33,113,255,.08),0 15px 36px rgba(0,0,0,.2)}
+.install-step-copy{min-width:0}
+.install-step-copy h3{margin:0;color:#f2f5ff;font-size:18px;line-height:1.35;letter-spacing:-.025em}
+.install-step-copy p{margin:6px 0 0;color:#b9c6e2;font-size:14px;line-height:1.55}
+.install-step-copy p code{padding:4px 10px;border:1px solid rgba(57,119,255,.55);border-radius:999px;background:rgba(5,23,62,.76);color:#5baaff;white-space:nowrap}
+.install-command{display:flex;align-items:center;gap:9px;min-width:0;margin-top:8px}
+.install-command pre{flex:1;min-width:0;overflow-x:auto;margin:0;padding:11px 14px;border:1px solid rgba(54,91,187,.2);border-radius:11px;background:rgba(1,10,31,.8);color:#e2e9ff;font-size:12px;line-height:1.5;white-space:pre;overflow-wrap:normal}
+.install-command .copy-button{width:38px;height:38px;border-color:rgba(79,154,255,.32);background:rgba(12,37,88,.76);color:#8bdfff}
+.install-illustration{position:relative;z-index:0;min-height:76px;display:grid;place-items:center;color:#4cbcff}
+.install-illustration:before,.install-illustration:after{content:"";position:absolute;left:50%;top:61%;width:120px;height:30px;border:1px solid rgba(26,110,255,.4);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 17px rgba(20,111,255,.18)}
+.install-illustration:after{width:88px;height:20px;border-color:rgba(43,91,255,.62)}
+.install-illustration svg{position:relative;z-index:1;width:100px;height:82px;overflow:visible;filter:drop-shadow(0 0 13px rgba(44,99,255,.28))}
+.folder-illustration svg{filter:drop-shadow(0 0 12px rgba(255,169,53,.17))}
+.gear-illustration svg{width:92px;height:82px;filter:drop-shadow(0 0 13px rgba(33,159,255,.42))}
+.download-illustration svg{width:78px;height:76px;filter:drop-shadow(0 0 12px rgba(44,137,255,.45))}
+@media(max-width:680px){.install-section{padding:37px 0 54px}.install-section .section-heading{margin-bottom:24px}.install-section .section-heading h2{font-size:38px}.install-section .section-heading p{max-width:310px;font-size:14px}.install-steps.install-instructions{width:100%;gap:11px;padding-left:40px}.install-instructions:before{left:15px}.install-instructions>li.install-card{min-height:100px;grid-template-columns:minmax(0,1fr) 65px;gap:8px;padding:16px 12px 16px 16px;border-radius:17px}.install-instructions>li.install-card:before{left:-40px;width:32px;height:32px;border-width:2px;font-size:17px}.install-step-copy h3{font-size:14px}.install-step-copy p{font-size:11px}.install-illustration{min-height:60px}.install-illustration:before{width:66px;height:20px}.install-illustration:after{width:50px;height:13px}.install-illustration svg{width:64px;height:62px}.install-command{gap:5px}.install-command pre{padding:9px;font-size:9px;white-space:pre-wrap;overflow-wrap:anywhere}.install-command .copy-button{width:32px;height:32px}}
