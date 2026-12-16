@@ -57,6 +57,13 @@ See the [user guide](docs/user-guide/README.md) for click-by-click workflows and
 | [`.github/`](.github/README.md) | CI workflow definitions and automation notes |
 | [`docs/`](docs/README.md) | Architecture, API, schema, installation, user, model-format, testing, and release documentation |
 | [`docs/testing/acceptance-matrix.md`](docs/testing/acceptance-matrix.md) | Feature evidence and outstanding acceptance items |
+| [`website/`](website/README.md) | Public static landing page, separate from the local application and API |
+
+## Public website (Vercel)
+
+The `website/` directory contains a static product landing page. To deploy it, import this GitHub repository into Vercel, keep the project root at the repository root, select the **Other** framework preset, and deploy. The root [`vercel.json`](vercel.json) serves only `website/`; it does not deploy the local model API or application backend. See [`website/README.md`](website/README.md) for details.
+
+The Windows download buttons point to GitHub Releases. The current release workflow publishes a ZIP package, not a standalone `.exe` installer.
 
 Every source/project folder has its own README describing that part's purpose, direct contents, and relationship to its parent. Generated assets, caches, virtual environments, build outputs, and the user's runtime data are excluded because they are not source modules. The architecture guide contains component use case diagrams and relationship diagrams with cardinality, aggregation, and composition.
 
