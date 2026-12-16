@@ -4,6 +4,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { getCapabilities, getHealth } from '@/services/system.service'
 import { defaultPreferences, getUserPreferences, loadUserPreferences, saveUserPreferences, type UserPreferences } from '@/services/settings.service'
+import { getToolsStatus, installGptqModel } from '@/services/tools.service'
 
 export default function SettingsPage() {
   const [preferences, setPreferences] = useState<UserPreferences>(() => getUserPreferences())
@@ -13,6 +14,8 @@ export default function SettingsPage() {
   useEffect(() => { if (savedPreferences.data) setPreferences(savedPreferences.data) }, [savedPreferences.data])
   const health = useQuery({ queryKey: ['health'], queryFn: getHealth, refetchInterval: 15_000 })
   const capabilities = useQuery({ queryKey: ['capabilities'], queryFn: getCapabilities, refetchInterval: 60_000 })
+  const tools = useQuery({ queryKey: ['optional-tools'], queryFn: getToolsStatus, refetchInterval: (query) => query.state.data?.quantization.phase === 'installing' ? 2000 : 30_000, retry: false })
+  const installTools = useMutation({ mutationFn: installGptqModel, onSuccess: () => { void tools.refetch(); void capabilities.refetch() } })
   const data = capabilities.data as { hardware?: Record<string, unknown>; engines?: Array<{ status?: { id?: string; name?: string; installed?: boolean; implemented?: boolean; version?: string | null } }> } | undefined
   return <section className="space-y-5">
     <div><p className="text-sm text-muted">Local service diagnostics</p><h1 className="text-2xl font-semibold">Settings</h1></div>
@@ -26,6 +29,28 @@ export default function SettingsPage() {
     </div>
     <div className="rounded-lg border border-line bg-surface p-4"><h2 className="font-semibold">Optimization engines</h2>
       {data?.engines && <ul className="mt-3 divide-y divide-line">{data.engines.map((engine, index) => <li key={engine.status?.id ?? index} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{engine.status?.name ?? engine.status?.id ?? 'Engine'}</span><span className={engine.status?.installed && engine.status.implemented ? 'text-ok' : 'text-muted'}>{engine.status?.implemented ? (engine.status.installed ? `Ready${engine.status.version ? ` · ${engine.status.version}` : ''}` : 'Not installed') : 'Not implemented'}</span></li>)}</ul>}
+    </div>
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <h2 className="font-semibold">Optional quantization tools</h2>
+      <p className="mt-1 text-sm text-muted">GPTQ and AWQ run on your CPU; the isolated runtime is downloaded only when you choose Install. It includes CPU-only PyTorch and GPTQModel, and can take several minutes and multiple gigabytes.</p>
+      {tools.isError && <ErrorState error={tools.error} title="Could not load optional tool status" />}
+      {tools.data?.quantization && <div className="mt-4 rounded-md border border-line p-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h3 className="font-medium">GPTQ and AWQ · CPU</h3><p className="mt-1 text-sm text-muted">{tools.data.quantization.message}{tools.data.quantization.version ? ` · ${tools.data.quantization.version}` : ''}</p></div>
+          {tools.data.quantization.phase === 'installing' ? <span role="status" className="text-sm text-accent">{tools.data.quantization.progress}% · Setting up…</span>
+            : <button type="button" disabled={tools.data.quantization.installed || installTools.isPending} onClick={() => {
+              const accepted = window.confirm('Download and install CPU-only PyTorch and GPTQModel into ITQAN’s local isolated tools folder? This may use several gigabytes of disk space. No model will be downloaded.');
+              if (accepted) installTools.mutate();
+            }} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50">
+              {tools.data.quantization.installed ? 'Installed' : installTools.isPending ? 'Starting…' : 'Install CPU quantization tools'}
+            </button>}
+        </div>
+        {tools.data.quantization.phase === 'installing' && <div className="mt-3 h-2 overflow-hidden rounded bg-bg"><div className="h-full bg-accent transition-all" style={{ width: `${tools.data.quantization.progress}%` }} /></div>}
+        {tools.data.quantization.error && <p role="alert" className="mt-3 text-sm text-bad">{tools.data.quantization.error}</p>}
+        {!!tools.data.quantization.log?.length && <details className="mt-3"><summary className="cursor-pointer text-sm text-muted">Setup details</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg p-2 text-xs">{tools.data.quantization.log.join('\n')}</pre></details>}
+      </div>}
+      {tools.data?.exl2 && <p className="mt-3 text-sm text-muted"><strong>EXL2:</strong> {tools.data.exl2.message}</p>}
+      {installTools.isError && <ErrorState error={installTools.error} title="Could not start tool setup" />}
     </div>
     <form className="rounded-lg border border-line bg-surface p-4" onSubmit={(event) => { event.preventDefault(); setSavedAt(null); savePreferences.mutate(preferences) }}>
       <h2 className="font-semibold">Workflow defaults</h2><p className="mt-1 text-sm text-muted">Saved in the local application database and cached in this browser. These values prefill new evaluation and benchmark forms; each run still records the settings you actually use.</p>

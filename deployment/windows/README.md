@@ -6,8 +6,8 @@ This directory contains the Windows installer, environment checker, data-root co
 
 1. Follow the [complete Windows install and run guide](../../docs/installation/windows.md), then run `check-environment.ps1` to inspect prerequisites.
 2. Use the installer/configuration flow to set the data root and database connection. Database administrator credentials should be entered interactively; secrets do not belong in source files.
-3. Install/configure optional inference tools only when their workflows are needed. GGUF quantization requires a compatible llama.cpp installation; Ollama is optional.
-4. Use the desktop shortcut or `start-llmforge.ps1`. The launcher starts owned services, waits for health, and opens the local app.
+3. First launch prepares the llama.cpp CPU toolchain, matching HF converter, and ONNX CPU quantization packages. This first setup needs internet access. If Ollama is installed, the launcher starts its local API automatically; the Ollama screen offers the official installer when it is missing.
+4. Use the desktop shortcut or `start-llmforge.ps1`. The launcher starts the AI engine, Java backend, and Vite frontend, waits for health, and opens the app at `127.0.0.1:5173`.
 5. Use `stop-llmforge.ps1` for an owned-process stop. This should leave artifacts and database content in place.
 
 ## Use case diagram
@@ -16,4 +16,4 @@ See [Windows lifecycle and release](../../docs/architecture/use-cases.md#6-windo
 
 ## Configuration and ownership
 
-`config.template.env` documents settings; the user-specific `config.env` must not be committed or packaged. Scripts use process ownership/lock records rather than broad process-name kills. The default service ports are Java `8080`, AI engine `8001`, Vite development `5173`, and PostgreSQL `5432`; bind application services to loopback. See [troubleshooting](../../docs/user-guide/troubleshooting.md) for diagnostics.
+`config.template.env` documents settings; the user-specific `config.env` must not be committed or packaged. Scripts use process ownership/lock records rather than broad process-name kills. The default service ports are Vite frontend `5173`, Java API `8080`, AI engine `8001`, and PostgreSQL `5432`; bind application services to loopback. See [troubleshooting](../../docs/user-guide/troubleshooting.md) for diagnostics.

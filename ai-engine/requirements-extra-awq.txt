@@ -1,2 +1,2 @@
-# Optional extra: AWQ engine. Requires a CUDA-capable GPU and a matching torch build.
-autoawq
+# AWQ uses GPTQModel's portable CPU backend in the shared isolated quantizer environment.
+# AutoAWQ is deprecated and is intentionally not installed.

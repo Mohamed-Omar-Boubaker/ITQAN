@@ -68,6 +68,7 @@ class LlamaCppEngine(Engine):
                 "server": str(tc.server) if tc.server else None, "imatrix": str(tc.imatrix) if tc.imatrix else None,
                 "bench": str(tc.bench) if tc.bench else None, "perplexity": str(tc.perplexity) if tc.perplexity else None,
                 "convert_script": str(tc.convert_script) if tc.convert_script else None,
+                "converter_python": str(tc.converter_python) if tc.converter_python else None,
                 "quant_types": [t.name for t in tc.quant_types], "supports_copy": tc.supports_copy,
                 "quantize_flags": sorted(tc.quantize_flags),
                 "converter_architectures_count": len(tc.converter_architectures),

@@ -87,10 +87,7 @@ class Engine(ABC):
 
 
 class PackageEngine(Engine):
-    """Base for engines driven by an optional Python package (GPTQ/AWQ/EXL2/ONNX Runtime).
-
-    These engines are *detected* honestly but their execution workflows are not implemented in this
-    release, so every operation is reported UNAVAILABLE with the precise reasons. Nothing is faked."""
+    """Base for engines whose execution is delegated to optional Python packages (EXL2 currently)."""
 
     required_modules: tuple[str, ...] = ()
     needs_cuda: bool = False

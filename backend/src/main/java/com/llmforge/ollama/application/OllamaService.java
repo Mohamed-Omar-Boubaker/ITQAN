@@ -15,5 +15,6 @@ public class OllamaService {
     public JsonNode status() { return engine.ollamaStatus(); }
     public JsonNode models() { return engine.ollamaModels(); }
     public JsonNode show(String name) { return engine.ollamaShow(name); }
+    public JsonNode preview(String name) { return engine.ollamaPreview(name); }
     public JobDtos.Summary pull(String name) { return jobs.submitOllamaPull(name); }
 }

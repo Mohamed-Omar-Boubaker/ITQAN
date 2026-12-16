@@ -7,7 +7,7 @@ if (Test-Path $configPath) {
     if ($line) { $data = [Environment]::ExpandEnvironmentVariables(($line -replace '^LLMFORGE_DATA_DIR=', '').Trim().Trim('"')) }
 }
 
-foreach ($name in 'llmforge-backend.pid','llmforge-ai.pid') {
+foreach ($name in 'llmforge-frontend.pid','llmforge-backend.pid','llmforge-ai.pid','llmforge-ollama.pid') {
     $pidPath = Join-Path $data $name
     $ownerPath = $pidPath + '.json'
     if (-not (Test-Path -LiteralPath $pidPath)) { continue }
@@ -48,6 +48,9 @@ foreach ($name in 'llmforge-backend.pid','llmforge-ai.pid') {
             $legacy = Get-CimInstance Win32_Process -Filter "ProcessId=$processId" -ErrorAction Stop
             if ($name -eq 'llmforge-backend.pid') {
                 $owned = $legacy.CommandLine -like "*$root*llmforge-backend-*.jar*"
+            } elseif ($name -eq 'llmforge-ollama.pid') {
+                $ollamaExe = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+                $owned = $legacy.ExecutablePath -eq $ollamaExe -and $legacy.CommandLine -match '\bserve\b'
             } else {
                 $python = Join-Path $root 'ai-engine\.venv\Scripts\python.exe'
                 $owned = $legacy.ExecutablePath -eq $python -and $legacy.CommandLine -match 'app\.main|uvicorn'

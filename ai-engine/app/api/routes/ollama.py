@@ -50,6 +50,12 @@ def show(body: NameBody, request: Request) -> dict[str, Any]:
     return {"show": data, "gguf_source": gguf_source_candidate(data, st.settings.ollama_host)}
 
 
+@router.post("/preview")
+def preview(body: NameBody, request: Request) -> dict[str, Any]:
+    """Fetch the public Ollama Library description/tags; this route never pulls model data."""
+    return request.app.state.ollama.catalog_preview(body.name)
+
+
 @router.post("/pull", status_code=202)
 def pull(body: PullBody, request: Request) -> dict[str, Any]:
     """Downloads from the Ollama registry — requires internet. Progress/cancel via /api/jobs/{id}."""

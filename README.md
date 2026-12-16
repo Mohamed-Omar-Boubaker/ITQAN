@@ -16,13 +16,13 @@
 
 ### Real evaluation example
 
-One completed paired MMLU evaluation compared Qwen3-0.6B F16 with Q4_K_M on 50 sampled questions from a 500-question prepared set, with one repetition. The observed accuracy was 40% (20/50) and 36% (18/50), respectively; the paired difference was −4 percentage points with a 95% interval from −14 to +4 points. On that setup, mean latency was 1.59 s vs 0.79 s, generation throughput was 27.3 vs 48.8 tokens/s, file size fell 67.9%, and measured peak process RSS fell 27%. This is a small, single-run result; its quality interval includes zero and it does not establish a general model-quality conclusion. The saved run is [available in the local app](http://127.0.0.1:8080/jobs/c470f5f0-a23b-42f7-b8cd-8856429b52e6) when LLMForge is running on this machine.
+One completed paired MMLU evaluation compared Qwen3-0.6B F16 with Q4_K_M on 50 sampled questions from a 500-question prepared set, with one repetition. The observed accuracy was 40% (20/50) and 36% (18/50), respectively; the paired difference was −4 percentage points with a 95% interval from −14 to +4 points. On that setup, mean latency was 1.59 s vs 0.79 s, generation throughput was 27.3 vs 48.8 tokens/s, file size fell 67.9%, and measured peak process RSS fell 27%. This is a small, single-run result; its quality interval includes zero and it does not establish a general model-quality conclusion. The saved run is [available in the local app](http://127.0.0.1:5173/jobs/c470f5f0-a23b-42f7-b8cd-8856429b52e6) when LLMForge is running on this machine.
 
 ## Architecture at a glance
 
 ```mermaid
 flowchart LR
-    U[Local user] -->|browser| FE[React and TypeScript UI\n127.0.0.1:8080 in packaged mode]
+    U[Local user] -->|browser| FE[React and TypeScript UI\nVite at 127.0.0.1:5173]
     FE -->|versioned JSON API and SSE| BE[Java 21 / Spring Boot\n127.0.0.1:8080]
     BE -->|internal loopback API| PY[Python / FastAPI AI engine\n127.0.0.1:8001]
     BE <--> DB[(PostgreSQL\nmetadata, jobs, history)]
@@ -31,7 +31,6 @@ flowchart LR
     PY -->|typed adapter and capability interfaces| TOOLS[llama.cpp / inference tools]
     PY -->|official local API| OLLAMA[Optional Ollama\n127.0.0.1:11434]
     PY -. explicit download workflow .-> HF[Hugging Face Hub]
-    FE -. development only .-> V[Vite 127.0.0.1:5173]
 ```
 
 The browser calls Java only. Java owns application rules, persistence, artifact identity, and job orchestration. Python owns model-format adapters and long-running ML/tool execution. PostgreSQL stores structured metadata and history; model weights remain files on disk and are passed between services by validated IDs/paths. More details, including API direction, lifecycle, and UML ownership relationships, are in [the architecture guide](docs/architecture/README.md).
@@ -77,17 +76,17 @@ The installer creates local data folders and ignored `deployment/windows/config.
 .\deployment\windows\start-llmforge.bat
 ```
 
-The packaged app opens at [http://127.0.0.1:8080](http://127.0.0.1:8080). Stop its owned services with:
+The desktop shortcut starts the local AI engine, Java backend, and Vite frontend, then opens [http://127.0.0.1:5173](http://127.0.0.1:5173). The frontend proxies API requests to the Java backend at port `8080`. Stop its owned services with:
 
 ```powershell
 .\deployment\windows\stop-llmforge.bat
 ```
 
-To enable GGUF optimization/evaluation tools, install the official CPU build of llama.cpp after setup with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\setup-llamacpp.ps1`. This optional step downloads the tools; Ollama and Hugging Face downloads are also optional and require network access.
+First launch prepares the official llama.cpp CPU tools, the matching Hugging Face-to-GGUF converter and its Python dependencies, and the ONNX Runtime CPU quantization packages under the configured local data directory/app environment. This can take several minutes and requires an internet connection the first time. These are CPU-capable paths; installing packages cannot enable CUDA-only methods on a machine without a compatible NVIDIA GPU.
 
 ### Frontend development mode
 
-Start the local services with `start-llmforge.bat`, then in another PowerShell window run:
+The desktop shortcut starts the same frontend automatically. To run it manually, start the local backend services with `start-llmforge.bat`, then in another PowerShell window run:
 
 ```powershell
 Set-Location .\frontend
@@ -95,7 +94,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to the Java backend at `127.0.0.1:8080`; the browser does not call the Python service directly. The packaged UI remains at port `8080`.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to the Java backend at `127.0.0.1:8080`; the browser does not call the Python service directly.
 
 ## Development commands
 
@@ -125,7 +124,7 @@ These commands exercise automated checks; they do not replace machine-level acce
 
 ## Scope and honest limitations
 
-Operation availability depends on the installed engine and inspected artifact. GGUF quantization through compatible llama.cpp is the verified optimization path; other adapter families can be inspect-only or unavailable. Downloading Hub files requires an explicit user action and a network connection. Ollama must be installed and running to use its integration. First-time setup requires dependencies; offline use is only expected after the required packages, tools, and model files are already present. Dataset uploads are limited to UTF-8 JSONL/TXT files up to 256 MiB; model-weight uploads are not provided. Flyway V8 backfills terminal legacy evaluation/benchmark jobs at startup. A clean-machine Windows install and full Windows release acceptance remain outstanding; consult the checklist for current evidence.
+Operation availability depends on the installed engine and inspected artifact. GGUF quantization and Hugging Face-to-GGUF conversion use llama.cpp; ONNX supports CPU dynamic weight quantization for single-file graphs without external weight data. GPTQ and AWQ are implemented with GPTQModel's CPU backends and require a complete Hugging Face Safetensors directory plus local calibration text. Their isolated CPU PyTorch/GPTQModel runtime is downloaded and configured only after the user confirms in Settings. EXL2 is GPU-bound and remains unavailable on CPU-only machines. Downloading Hub models requires an explicit user action and network access. Ollama is optional; the Windows desktop launcher starts its local API automatically when installed. First-time setup requires internet access; offline use is expected only after tools, packages, and model files are present. Dataset uploads are limited to UTF-8 JSONL/TXT files up to 256 MiB; model-weight uploads are not provided. Flyway V8 backfills terminal legacy evaluation/benchmark jobs at startup. A clean-machine Windows install and full Windows release acceptance remain outstanding; consult the checklist for current evidence.
 
 LLMForge does not bundle model weights. Users are responsible for source licenses, dataset terms, and lawful use of downloaded artifacts. No additional model installation is needed to continue with the already registered local Qwen3 artifact.
 

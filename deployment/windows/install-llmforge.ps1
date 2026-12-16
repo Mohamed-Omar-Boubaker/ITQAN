@@ -108,6 +108,7 @@ $venv = Join-Path $engine '.venv\Scripts\python.exe'
 if (-not (Test-Path $venv)) { & python -m venv (Join-Path $engine '.venv'); if ($LASTEXITCODE -ne 0) { throw 'Could not create the Python virtual environment.' } }
 & $venv -m pip install -r (Join-Path $engine 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Could not install AI engine dependencies.' }
+& (Join-Path $PSScriptRoot 'prepare-llmforge-tools.ps1')
 
 $frontend = Join-Path $root 'frontend'
 Push-Location $frontend

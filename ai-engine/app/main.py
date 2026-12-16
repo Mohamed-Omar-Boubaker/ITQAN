@@ -25,6 +25,7 @@ from .api.routes import (
     jobs,
     ollama,
     operations,
+    tools,
 )
 from .core.errors import EngineError, envelope
 from .core.job_manager import JobManager
@@ -76,7 +77,7 @@ def create_app(settings: Settings | None = None, ollama_transport: httpx.BaseTra
         log.exception("Unhandled error")
         return JSONResponse(envelope("INTERNAL_ERROR", "Unexpected engine error.", None, getattr(request.state, "trace_id", "-")), status_code=500)
 
-    for r in (health.router, capabilities.router, inspect.router, operations.router, jobs.router, ollama.router, benchmark.router, evaluation.router, imatrix.router, huggingface.router):
+    for r in (health.router, capabilities.router, inspect.router, operations.router, jobs.router, ollama.router, benchmark.router, evaluation.router, imatrix.router, huggingface.router, tools.router):
         app.include_router(r)
     return app
 

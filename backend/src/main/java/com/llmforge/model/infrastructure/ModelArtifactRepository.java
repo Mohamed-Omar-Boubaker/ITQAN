@@ -12,5 +12,6 @@ public interface ModelArtifactRepository extends JpaRepository<ModelArtifact, UU
     List<ModelArtifact> findAllByStatusOrderByCreatedAtDesc(ArtifactStatus status);
     List<ModelArtifact> findAllByStatus(ArtifactStatus status);
     boolean existsByStoragePath(String storagePath);
+    java.util.Optional<ModelArtifact> findByStoragePath(String storagePath);
     boolean existsByParentArtifact_IdAndIdNotIn(UUID parentId, java.util.Collection<UUID> excludedIds);
 }

@@ -7,9 +7,11 @@ This folder documents current inspection scope and installed-tool-dependent oper
 | GGUF (single or split) | header, tensors, quantization, shard completeness, truncation | quantize, copy, imatrix, benchmark, perplexity |
 | Safetensors (HF directory) | config, tokenizer, shards (index-checked), param count | convert → GGUF, convert → quantized GGUF (architecture must be registered in the installed converter) |
 | PyTorch `.bin` | file listing only (never unpickled) | none (convert to Safetensors first) |
-| GPTQ / AWQ / EXL2 | detected from `quantization_config` / marker files | none in this release (engines scaffolded, reported Unavailable) |
-| ONNX | file listing, optional graph metadata with `onnx` installed | none in this release |
+| GPTQ / AWQ / EXL2 | detected from `quantization_config` / marker files | no quantization execution workflow in this release; reported Unavailable |
+| ONNX | file listing and graph metadata | CPU dynamic weight quantization for a single self-contained `.onnx` file |
 
 Multimodal models, adapter-only (LoRA) directories and incomplete downloads are flagged and block conversion.
+
+Ollama keeps pulled models in its own registry, so a pull alone does not add an ITQAN artifact. For a local Ollama model whose installed Modelfile exposes a GGUF that passes signature and header validation, the Ollama page can copy that file into ITQAN's data directory and register it. The copy then appears in Optimization Studio and can use the GGUF operations supported by the local toolchain; the Ollama original remains untouched. Other Ollama models must be imported from a compatible local GGUF or Hugging Face/Safetensors source.
 
 Use the format-specific pages for details. The project-level diagram separating inspection adapters from operation engines is in [`../architecture/adapter-engine-model.md`](../architecture/adapter-engine-model.md).

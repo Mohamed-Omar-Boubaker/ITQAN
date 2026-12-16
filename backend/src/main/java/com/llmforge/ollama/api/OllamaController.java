@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping(ApiPaths.API_V1 + "/ollama")
@@ -21,11 +22,14 @@ public class OllamaController {
     public OllamaController(OllamaService ollama) { this.ollama = ollama; }
 
     public record NameRequest(@NotBlank String name) { }
+    public record PullRequest(@NotBlank String name, boolean confirmed) { }
 
     @GetMapping("/status") public JsonNode status() { return ollama.status(); }
     @GetMapping("/models") public JsonNode models() { return ollama.models(); }
     @PostMapping("/show") public JsonNode show(@Valid @RequestBody NameRequest request) { return ollama.show(request.name()); }
-    @PostMapping("/pull") public ResponseEntity<JobDtos.Summary> pull(@Valid @RequestBody NameRequest request) {
+    @PostMapping("/preview") public JsonNode preview(@Valid @RequestBody NameRequest request) { return ollama.preview(request.name()); }
+    @PostMapping("/pull") public ResponseEntity<JobDtos.Summary> pull(@Valid @RequestBody PullRequest request) {
+        if (!request.confirmed()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Preview the model and confirm its download first.");
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(ollama.pull(request.name()));
     }
 }

@@ -12,9 +12,13 @@ Select a registered model in **Optimization studio**, choose an available operat
 
 The Profiles area saves settings for the current engine and operation. Loading a profile for a different operation is prevented. Profiles can be duplicated, deleted, exported to a small JSON file, and imported on another LLMForge install. Imported settings still go through the installed engine's preflight. **Reset operation values** clears the current form back to engine defaults.
 
+## Quantize Safetensors with GPTQ or AWQ
+
+In **Settings → Optional quantization tools**, select **Install CPU quantization tools** and confirm the download. ITQAN installs CPU-only PyTorch and GPTQModel into its own virtual environment under the local data folder; it does not download a model. Once ready, the Optimization studio can run GPTQ or AWQ against a complete local Hugging Face Safetensors directory (weights, `config.json`, and tokenizer files). Select a local `.txt`, `.json`, or `.jsonl` calibration corpus under the ITQAN data folder, then choose bits, group size, and bounded sample/context settings. These CPU jobs can be slow and require substantial RAM and disk space; review the estimate before starting. The original model remains intact and the validated quantized folder is registered as a separate artifact. EXL2 is not offered as a CPU workflow: its converter requires compatible CUDA hardware/tooling.
+
 ## Ollama
 
-The Ollama page checks the configured endpoint, lists installed models and shows metadata from the official API. Pulling a model requires internet and creates a cancellable job. LLMForge does not delete models from Ollama. Ollama’s model store is not treated as a guaranteed GGUF export; use a local GGUF or a supported Hugging Face source for optimization.
+The Ollama page checks the configured endpoint, lists installed models and shows metadata from the official API. On Windows, the desktop launcher starts an installed local Ollama service automatically. If Ollama is missing, the page links to the official installer. Pulling a model requires internet and creates a cancellable job. LLMForge does not delete models from Ollama. Ollama’s model store is not treated as a guaranteed GGUF export; use a local GGUF or a supported Hugging Face source for optimization.
 
 ## Hugging Face downloads
 

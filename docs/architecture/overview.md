@@ -17,7 +17,7 @@ flowchart LR
     Engines -->|argument arrays, timeout, monitoring| Native[llama.cpp and supported inference tools]
     Python -->|configured local API| Ollama[Optional Ollama service]
     Python -. user-approved repository file download .-> Hub[Hugging Face Hub]
-    Browser -. only in developer mode .-> Vite[Vite dev server\n127.0.0.1:5173]
+    Browser -->|desktop shortcut / frontend| Vite[Vite server\n127.0.0.1:5173]
 ```
 
 ## Request ownership
@@ -43,7 +43,7 @@ This table traces the important UI-to-data relationships. API paths are relative
 | Perplexity | Evaluation form | `POST /evaluations/perplexity` | Python evaluation route and supported llama.cpp tool | Job result/config; input dataset remains a local data-root file. |
 | Benchmark | Benchmarks form | `POST /benchmarks` | Python benchmark runner and the selected local runtime/tool | Job result/config plus one normalized benchmark-run row linked to the terminal source job. |
 | Hugging Face download | Import model preview/download | `POST /huggingface/preview`, `POST /huggingface/download` | Python Hub client resolves pinned revision and downloads selected files | Job record; staged downloaded bytes are inspected/checksummed before `ModelArtifact` registration. Live download acceptance is incomplete. |
-| Ollama | Ollama models page | `/ollama/status`, `/ollama/models`, `/ollama/show`, `/ollama/pull` | Java Ollama client for catalog/pull; Python also has a runtime adapter for benchmark/inference paths | Ollama keeps its own model data; application job/history metadata may be stored in PostgreSQL. |
+| Ollama | Ollama models page | `/ollama/status`, `/ollama/models`, `/ollama/show`, `/ollama/preview`, `/ollama/pull` | Java proxies local Ollama APIs and a read-only Ollama Library preview; Python also has a runtime adapter for benchmark/inference paths | Pull jobs require explicit user confirmation. Ollama keeps its own model data; application job/history metadata may be stored in PostgreSQL. |
 | Compare completed runs | Experiments page | `/experiments` CRUD and membership routes; linked jobs are read from `/experiments/{id}/jobs` | Browser compares returned result objects and creates CSV/JSON download | Experiment metadata, artifact roles, and job links persist; job results remain independently owned. |
 | Dataset catalog/upload | Evaluation form | `/evaluations/datasets` list/register/upload | Java streams bounded JSONL/TXT uploads into the data root; Python later reads the in-root path | Dataset metadata, fingerprint, size, checksum, and nonempty line count persist; model-weight uploads are not accepted here. |
 | Retry failed work | Job details | `POST /jobs/{id}/retry` | Java reconstructs a supported request from the original config; Hugging Face retries re-preview exact size | Each retry is a new job with `retry_of_job_id`; the original terminal record remains unchanged. |
@@ -90,9 +90,9 @@ The line `register derived artifact after success only` is a key lifecycle rule:
 
 | Service | Default bind | Purpose |
 | --- | --- | --- |
-| Spring Boot | `127.0.0.1:8080` | Packaged UI, Java API, API docs, health and capabilities. |
+| Spring Boot | `127.0.0.1:8080` | Java API, API docs, health and capabilities. |
 | Python FastAPI | `127.0.0.1:8001` | Private execution API called by Java. |
-| Vite (development only) | `127.0.0.1:5173` | Frontend hot reload; API requests are proxied to Java. |
+| Vite | `127.0.0.1:5173` | Frontend; API requests are proxied to Java. Started by the desktop shortcut. |
 | PostgreSQL | `127.0.0.1:5432` by default | Persistent metadata and job history. |
 | Ollama (optional) | `127.0.0.1:11434` by default | Locally installed model catalog and inference/pull API. |
 

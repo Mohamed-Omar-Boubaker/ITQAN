@@ -13,7 +13,7 @@ Install these before running the project installer:
 - **Maven 3.9+** with `mvn` on `PATH`.
 - **PostgreSQL 16+** installed and its Windows service running. The PostgreSQL `psql` client must be available on `PATH` or under `%ProgramFiles%\PostgreSQL\16\bin`.
 
-Optional: install Ollama if you want its local model API. llama.cpp is configured in step 5 only when you need GGUF optimization, local inference evaluation, or supported benchmarks. Model files can require tens or hundreds of gigabytes; choose a data drive with enough free space.
+Optional: install Ollama if you want its local model API. On first launch, ITQAN downloads and configures the official llama.cpp CPU tools, matching HF converter dependencies, and ONNX Runtime CPU quantization packages. This requires internet access and can take several minutes. Model files can require tens or hundreds of gigabytes; choose a data drive with enough free space.
 
 Check the prerequisites without changing the computer:
 
@@ -49,7 +49,8 @@ Double-click the **LLMForge** shortcut, or run from the repository root:
 
 The launcher starts the Python engine and Java backend as hidden, owned processes, waits for their health endpoints, and opens the app in an Edge app window when Edge is available. Otherwise it uses the default browser.
 
-- App: [http://127.0.0.1:8080](http://127.0.0.1:8080)
+- App opened by the desktop shortcut: [http://127.0.0.1:5173](http://127.0.0.1:5173)
+- Java backend/API: `http://127.0.0.1:8080`
 - Health: [http://127.0.0.1:8080/actuator/health](http://127.0.0.1:8080/actuator/health)
 - Java API prefix: `http://127.0.0.1:8080/api/v1`
 - Python engine (internal): `http://127.0.0.1:8001`
@@ -62,17 +63,17 @@ Stop only LLMForge-owned services with:
 
 This leaves PostgreSQL, model files, datasets, and job data intact. Startup logs are under `%LOCALAPPDATA%\LLMForge\startup-error.log` and `<LLMFORGE_DATA_DIR>\logs`.
 
-## 4. Enable local GGUF tools (optional)
+## 4. Model tools
 
-For GGUF quantization/inference, run this once after installation:
+The desktop launcher prepares the supported CPU model tools automatically before starting the services. To prepare them manually:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\setup-llamacpp.ps1
 ```
 
-The script downloads an official llama.cpp Windows x64 CPU release, stores it under the configured data directory, and records its release tag. It needs internet access. Restart LLMForge after setup. You can provide a previously downloaded tool directory with `-Directory C:\path\to\llama.cpp\bin`. GPU builds are a manual configuration.
+The preparation script downloads an official llama.cpp Windows x64 CPU release and matching source, installs converter and ONNX Runtime CPU packages, and records the tool paths in `config.env`. It needs internet access. You can provide a previously downloaded llama.cpp tool directory by running `setup-llamacpp.ps1 -Directory C:\path\to\llama.cpp\bin`. GPTQ and AWQ run through GPTQModel's portable CPU backends. Install their isolated, multi-gigabyte PyTorch/GPTQModel runtime from **Settings → Optional quantization tools** after confirming the download. EXL2 remains unavailable on CPU-only Windows machines because its conversion path requires compatible CUDA hardware and libraries.
 
-Ollama is optional and must be installed/running separately. Hugging Face preview works without downloading; an actual model download needs internet and explicit confirmation in the UI. Gated repositories also need a locally configured Hugging Face token.
+Ollama is optional. If installed locally, the desktop launcher starts its API automatically when needed. If it is missing, the Ollama page links to the official Windows installer; install it once, then use **Check again**. Hugging Face preview works without downloading; an actual model download needs internet and explicit confirmation in the UI. Gated repositories also need a locally configured Hugging Face token.
 
 ## 5. Frontend development mode
 
@@ -84,7 +85,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` to the Java service on port 8080. The packaged UI is served by Java at port 8080.
+The desktop shortcut starts Vite automatically and opens [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` to the Java service on port 8080. The built UI is also included in the backend package for deployments that serve the frontend directly from Spring Boot.
 
 Stop Vite with Ctrl+C, then stop LLMForge with `stop-llmforge.bat`. After frontend source changes, `npm run build` creates `frontend\dist`; the installer copies the production assets into Spring Boot resources. Stop the app before rebuilding so Windows can replace the backend JAR.
 
@@ -105,7 +106,7 @@ The dataset endpoint accepts `.jsonl` and `.txt` only, with a maximum file size 
 - **Launcher says a service is already starting:** wait for the existing startup to finish. If it exited, inspect the startup error and service logs before retrying.
 - **Java service does not become healthy:** check `backend.stderr.log`, confirm port 8080 is free, and ensure `config.env` has the correct Java and database settings.
 - **AI engine does not become healthy:** check `ai-engine.stderr.log`, confirm port 8001 is free, and rerun setup if `ai-engine\.venv` is incomplete.
-- **Quantization is unavailable:** configure llama.cpp with step 4, check free disk/RAM, and confirm the inspected model/operation is supported by the installed tool version.
+- **Quantization is unavailable:** review the compatibility reasons for that model and operation. First launch installs the CPU tools; model format, converter architecture support, free disk/RAM, external ONNX data, and hardware still limit available operations.
 
 ## Acceptance status
 

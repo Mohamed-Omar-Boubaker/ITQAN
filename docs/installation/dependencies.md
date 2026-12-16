@@ -2,10 +2,13 @@
 
 | Dependency | Needed for | Tested version | Notes |
 |---|---|---|---|
-| llama.cpp release binaries (`llama-quantize`, `llama-cli`, `llama-server`, plus any available benchmark tools) | quantize, inference/evaluation, benchmark, perplexity | **b13141** was exercised in Linux CPU tests; Windows version is selected from the official latest release by the setup script and recorded beside the installed tools | Run `deployment\windows\setup-llamacpp.ps1`; it installs the official Windows x64 CPU archive under the data root and sets `LLMFORGE_LLAMA_CPP_DIR`. GPU-specific builds remain a manual choice. |
-| llama.cpp **source** (`convert_hf_to_gguf.py`, `conversion/`, `gguf-py/`) | Hugging Face → GGUF | **b13141** | Set `LLMFORGE_LLAMA_CPP_CONVERT_SCRIPT`. Must be the same checkout as the binaries' version. |
-| A Python with **torch + transformers + numpy + pyyaml + tqdm** | running the converter | torch 2.15.0 (CPU), transformers 5.27.0 | Set `LLMFORGE_CONVERTER_PYTHON`. Kept separate from the engine's own venv. CPU-only torch is enough: on Windows `pip install torch --index-url https://download.pytorch.org/whl/cpu`. |
-| Ollama (optional) | Ollama screens, Ollama benchmarks, `ollama create` | **not tested against a real Ollama** | `LLMFORGE_OLLAMA_HOST`, `LLMFORGE_OLLAMA_EXE`. |
+| llama.cpp release binaries (`llama-quantize`, `llama-cli`, `llama-server`, plus any available benchmark tools) | quantize, inference/evaluation, benchmark, perplexity | Windows CPU build selected from the official release API and recorded beside the tools | Prepared on first app launch by `deployment\windows\prepare-llmforge-tools.ps1`; it sets `LLMFORGE_LLAMA_CPP_DIR`. |
+| llama.cpp **source** (`convert_hf_to_gguf.py`, `conversion/`, `gguf-py/`) | Hugging Face → GGUF | Same release tag as the installed binary | Prepared on first app launch; the script and Python path are written to `config.env`. |
+| ONNX + ONNX Runtime CPU packages | single-file ONNX dynamic weight quantization | Installed from compatible Windows Python wheels on first launch | `prepare-llmforge-tools.ps1` installs them into the AI engine virtual environment. CUDA is not required. |
+| GPTQModel + CPU-only PyTorch | GPTQ and AWQ calibration-based quantization | User-installed on demand from Settings into `<data>\tools\gptqmodel-env` | Requires explicit confirmation, internet and several GB of disk; isolated from the AI/converter environments. CPU is supported; model-size/RAM can make execution slow or infeasible. |
+| ExLlamaV2 converter + CUDA PyTorch | EXL2 conversion | Not installed on CPU-only machines | Official conversion requires CUDA-class GPU memory; the current Windows CPU setup does not provide this runtime. |
+| Isolated converter Python with **torch + transformers + numpy + pyyaml + tqdm** | running the converter | torch 2.11.0+cpu, transformers 4.57.6 on this Windows machine | Prepared automatically in `<data>\tools\llama-converter-env`; no manual `LLMFORGE_CONVERTER_PYTHON` setup is needed. |
+| Ollama (optional) | Ollama screens, Ollama benchmarks, `ollama create` | 0.40.21; Qwen3-0.6B benchmark completed once (two measured repetitions) | `LLMFORGE_OLLAMA_HOST`, `LLMFORGE_OLLAMA_EXE`. Broader pull/show/cancel acceptance remains. |
 | Internet | Hugging Face downloads, Ollama pulls | – | Every other workflow is offline once files are on disk. |
 | `LLMFORGE_HF_TOKEN` (optional) | gated/private Hub repos | – | Sent only as an Authorization header; never logged or returned by the API. |
 

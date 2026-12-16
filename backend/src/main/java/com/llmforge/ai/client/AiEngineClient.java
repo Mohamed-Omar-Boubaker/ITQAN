@@ -28,6 +28,14 @@ public class AiEngineClient {
         return client.get().uri("/api/capabilities").retrieve().body(JsonNode.class);
     }
 
+    public JsonNode tools() {
+        return client.get().uri("/api/tools").retrieve().body(JsonNode.class);
+    }
+
+    public JsonNode installGptqModel() {
+        return client.post().uri("/api/tools/gptqmodel/install").retrieve().body(JsonNode.class);
+    }
+
     public JsonNode compatibility(String relativePath) {
         return client.post().uri("/api/compatibility").body(Map.of("path", relativePath))
                 .retrieve().body(JsonNode.class);
@@ -57,6 +65,7 @@ public class AiEngineClient {
     public JsonNode ollamaStatus() { return client.get().uri("/api/ollama/status").retrieve().body(JsonNode.class); }
     public JsonNode ollamaModels() { return client.get().uri("/api/ollama/models").retrieve().body(JsonNode.class); }
     public JsonNode ollamaShow(String name) { return client.post().uri("/api/ollama/show").body(Map.of("name", name)).retrieve().body(JsonNode.class); }
+    public JsonNode ollamaPreview(String name) { return client.post().uri("/api/ollama/preview").body(Map.of("name", name)).retrieve().body(JsonNode.class); }
     public JsonNode ollamaPull(String name, String jobId) {
         return client.post().uri("/api/ollama/pull").body(Map.of("name", name, "job_id", jobId)).retrieve().body(JsonNode.class);
     }

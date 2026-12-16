@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
@@ -38,6 +39,8 @@ public class ModelController {
         this.dataRoot = dataDirectory == null || dataDirectory.isBlank() ? null : Path.of(dataDirectory);
     }
 
+    public record OllamaImportRequest(@NotBlank String name) { }
+
     @GetMapping
     public List<ModelDtos.Summary> list() {
         return models.listReady();
@@ -50,15 +53,15 @@ public class ModelController {
     }
 
     @GetMapping("/{id}")
-    public ModelDtos.Details get(@PathVariable UUID id) {
+    public ModelDtos.Details get(@PathVariable("id") UUID id) {
         return models.get(id);
     }
 
     @GetMapping("/{id}/lineage")
-    public List<ModelDtos.LineageNode> lineage(@PathVariable UUID id) { return models.lineage(id); }
+    public List<ModelDtos.LineageNode> lineage(@PathVariable("id") UUID id) { return models.lineage(id); }
 
     @GetMapping("/{id}/compatibility")
-    public JsonNode compatibility(@PathVariable UUID id) throws java.io.IOException {
+    public JsonNode compatibility(@PathVariable("id") UUID id) throws java.io.IOException {
         if (dataRoot == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Set LLMFORGE_DATA_DIR first.");
         var artifact = models.getEntity(id);
         Path root = dataRoot.toAbsolutePath().normalize().toRealPath();
@@ -70,5 +73,10 @@ public class ModelController {
     @PostMapping("/import")
     public ResponseEntity<ModelDtos.Details> importLocal(@Valid @RequestBody ModelDtos.LocalImportRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(imports.importLocal(request));
+    }
+
+    @PostMapping("/import-ollama")
+    public ResponseEntity<ModelDtos.Details> importOllama(@Valid @RequestBody OllamaImportRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(imports.importOllama(request.name()));
     }
 }

@@ -6,14 +6,53 @@ import json
 import re
 import threading
 import time
+from html.parser import HTMLParser
 from collections.abc import Callable
 from typing import Any
+from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
 from ...core.errors import EngineError, JobCancelled
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}(:[A-Za-z0-9._-]{1,64})?$")
+
+
+class _LibraryPageParser(HTMLParser):
+    """Extract only public title/description and model tag links from Ollama's library page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.meta: dict[str, str] = {}
+        self.title = ""
+        self._in_title = False
+        self._anchor: tuple[str, list[str]] | None = None
+        self.anchors: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {k.lower(): (v or "") for k, v in attrs}
+        if tag == "meta":
+            key = values.get("name", "").lower() or values.get("property", "").lower()
+            if key in {"description", "og:description", "og:title"} and values.get("content"):
+                self.meta[key] = values["content"].strip()
+        elif tag == "title":
+            self._in_title = True
+        elif tag == "a":
+            self._anchor = (values.get("href", ""), [])
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
+        if self._anchor is not None:
+            self._anchor[1].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+        elif tag == "a" and self._anchor is not None:
+            href, parts = self._anchor
+            self.anchors.append((href, " ".join(" ".join(parts).split())))
+            self._anchor = None
 
 
 def validate_model_name(name: str) -> str:
@@ -76,6 +115,44 @@ class OllamaClient:
             raise EngineError("OLLAMA_ERROR", f"Ollama returned HTTP {e.response.status_code}.", status=502) from e
         except (httpx.HTTPError, ValueError) as e:
             raise self._unreachable(e) from e
+
+    def catalog_preview(self, name: str) -> dict[str, Any]:
+        """Read Ollama's public library page before allowing a registry pull."""
+        validate_model_name(name)
+        model = name.split(":", 1)[0]
+        if model.startswith("hf.co/") or any(part in {".", ".."} for part in model.split("/")):
+            raise EngineError("OLLAMA_CATALOG_UNAVAILABLE", "This model name has no Ollama Library page to preview.", status=422)
+        page_path = "/".join(quote(part, safe="._-") for part in model.split("/"))
+        url = f"https://ollama.com/library/{page_path}"
+        try:
+            with httpx.Client(timeout=10.0, follow_redirects=True, headers={"User-Agent": "ITQAN model preview"}) as c:
+                response = c.get(url)
+            if response.status_code == 404:
+                raise EngineError("OLLAMA_MODEL_NOT_FOUND", f"'{model}' was not found in the Ollama Library.", status=404)
+            response.raise_for_status()
+            page = _LibraryPageParser()
+            page.feed(response.text)
+            description = page.meta.get("og:description") or page.meta.get("description") or "Description is not listed by Ollama for this model."
+            prefix = f"/library/{model}"
+            variants = []
+            for href, label in page.anchors:
+                decoded_href = unquote(urlsplit(href).path)
+                suffix = decoded_href[len(prefix):] if decoded_href.startswith(prefix) else ""
+                has_size = re.search(r"\b\d+(?:\.\d+)?\s*(?:KB|MB|GB|TB)\b", label, re.IGNORECASE)
+                if suffix.startswith(":") and "/tags" not in decoded_href and label and has_size:
+                    if label not in variants:
+                        variants.append(label)
+            return {
+                "name": name if ":" in name else f"{name}:latest",
+                "title": page.meta.get("og:title") or page.title.strip() or model,
+                "description": description,
+                "library_url": url,
+                "variants": variants[:60],
+            }
+        except EngineError:
+            raise
+        except (httpx.HTTPError, ValueError) as e:
+            raise EngineError("OLLAMA_CATALOG_UNAVAILABLE", "Could not read Ollama's public model information. Check your internet connection and try again.", details={"reason": str(e)}, status=502) from e
 
     # ---- pull (needs internet; streamed) ----
     def pull(self, name: str, on_event: Callable[[dict[str, Any]], None], cancel: threading.Event) -> None:

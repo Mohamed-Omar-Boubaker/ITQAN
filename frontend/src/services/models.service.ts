@@ -16,3 +16,5 @@ export const getModel = async (id: string) => (await api.get<ModelDetails>(`/mod
 export const getModelLineage = async (id: string) => (await api.get<ModelLineageNode[]>(`/models/${encodeURIComponent(id)}/lineage`)).data
 export const importLocalModel = async (request: { path: string; displayName?: string }) =>
   (await api.post<ModelDetails>('/models/import', request)).data
+export const registerOllamaModel = async (name: string) =>
+  (await api.post<ModelDetails>('/models/import-ollama', { name })).data

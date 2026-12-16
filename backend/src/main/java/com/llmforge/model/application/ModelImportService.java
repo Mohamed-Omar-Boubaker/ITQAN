@@ -3,6 +3,7 @@ package com.llmforge.model.application;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -105,6 +106,60 @@ public class ModelImportService {
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unable to read model files safely.", ex);
         }
+    }
+
+    @Transactional
+    public ModelDtos.Details importOllama(String name) {
+        if (dataRoot == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Set LLMFORGE_DATA_DIR before importing models.");
+        if (name == null || !name.matches("^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}(:[A-Za-z0-9._-]{1,64})?$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid Ollama model name and tag.");
+        }
+
+        JsonNode response = engine.ollamaShow(name);
+        JsonNode candidate = response.path("gguf_source");
+        if (!candidate.path("available").asBoolean(false)) {
+            String reason = candidate.path("reason").asText("Ollama did not provide a verifiable local GGUF file.");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, reason);
+        }
+
+        Path copied = null;
+        try {
+            Path root = dataRoot.toAbsolutePath().normalize().toRealPath();
+            Path source = Path.of(candidate.path("path").asText()).toRealPath();
+            if (!Files.isRegularFile(source)) throw new IOException("The Ollama GGUF file is not a regular file.");
+
+            Path destinationDirectory = root.resolve("models").resolve("ollama").normalize();
+            if (!destinationDirectory.startsWith(root)) throw new IOException("Invalid Ollama model destination.");
+            Files.createDirectories(destinationDirectory);
+            destinationDirectory = destinationDirectory.toRealPath();
+            if (!destinationDirectory.startsWith(root)) throw new IOException("The Ollama destination resolves outside the model directory.");
+
+            String safeName = name.replaceAll("[^A-Za-z0-9._-]+", "_").replaceAll("_+", "_");
+            String blob = source.getFileName().toString().replaceAll("[^A-Za-z0-9]", "");
+            String suffix = blob.substring(Math.max(0, blob.length() - Math.min(blob.length(), 12)));
+            Path destination = destinationDirectory.resolve(safeName + "-" + suffix + ".gguf").normalize();
+            if (!destination.startsWith(root)) throw new IOException("Invalid Ollama model destination.");
+            Path registered = destination.toAbsolutePath().normalize();
+            var existing = artifacts.findByStoragePath(registered.toString());
+            if (existing.isPresent()) return ModelDtos.Details.from(existing.get());
+            if (Files.exists(destination)) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This Ollama model copy already exists in ITQAN. Check the Model Library.");
+
+            Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
+            copied = destination;
+            String relative = root.relativize(destination).toString();
+            return importLocal(new ModelDtos.LocalImportRequest(relative, name + " (Ollama)"));
+        } catch (ResponseStatusException ex) {
+            deleteCopy(copied);
+            throw ex;
+        } catch (IOException | RuntimeException ex) {
+            deleteCopy(copied);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not copy and register the verified Ollama GGUF in ITQAN.", ex);
+        }
+    }
+
+    private static void deleteCopy(Path path) {
+        if (path != null) try { Files.deleteIfExists(path); } catch (IOException ignored) { }
     }
 
     private static Path resolveInspectedFile(Path modelRoot, String relativePath) throws IOException {

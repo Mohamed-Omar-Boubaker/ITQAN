@@ -23,12 +23,14 @@ Errors use the shared envelope:
 | GET | `/models/{id}/lineage` | Connected parent/derived artifact family |
 | GET | `/models/{id}/compatibility` | Operations reported compatible by the engine |
 | POST | `/models/import` | Inspect and register a path under the configured data root |
+| POST | `/models/import-ollama` | Copy and inspect a verified local Ollama GGUF into ITQAN storage |
 | POST | `/huggingface/preview` | Preview repository files, revision, bytes, license, and disk fit |
 | POST | `/huggingface/download` | Start a confirmed HF download job (202) |
 | GET | `/ollama/status` | Configured Ollama connection state |
 | GET | `/ollama/models` | Installed Ollama model tags |
 | POST | `/ollama/show` | Inspect an installed Ollama tag |
-| POST | `/ollama/pull` | Start a pull job (202) |
+| POST | `/ollama/preview` | Read-only description and tag/size details from the public Ollama Library |
+| POST | `/ollama/pull` | Start a pull job after explicit confirmation (`confirmed: true`, 202) |
 | GET/POST | `/optimization-profiles` | List and create profiles |
 | POST | `/optimization-profiles/{id}/duplicate` | Duplicate a profile |
 | POST | `/optimizations/validate` | Validate a proposed operation and show its execution plan |
@@ -64,7 +66,7 @@ Comparison accepts two to one hundred distinct successful evaluation or benchmar
 
 JSON DTOs use camelCase at the Java boundary; the Java client translates internal payloads to the Python engine’s snake_case contract. Job starts return `202 Accepted`; the response contains the durable job ID. Poll the job or subscribe to SSE for state changes. Results are recorded with the job and are available through `GET /jobs/{id}`.
 
-Retry is available for optimization, perplexity/generation evaluation, benchmark, Ollama pull, and Hugging Face download jobs when their saved request is sufficient. It accepts no new user-supplied command or path. A retry is a distinct job, and `retryOfJobId` points to the original. Hugging Face retries first re-preview the selected repository files and require the byte count to match the original confirmation; if the size changed, the user must review a new preview in the import flow.
+Ollama pulls are gated by a read-only `/ollama/preview` of the official library entry and require `confirmed: true` on the pull request. The preview shows its description, available tags, and published size estimates; it does not download model files. Retry is available for optimization, perplexity/generation evaluation, benchmark, Ollama pull, and Hugging Face download jobs when their saved request is sufficient. It accepts no new user-supplied command or path. A retry is a distinct job, and `retryOfJobId` points to the original. Hugging Face retries first re-preview the selected repository files and require the byte count to match the original confirmation; if the size changed, the user must review a new preview in the import flow.
 
 ### Hugging Face request shapes
 

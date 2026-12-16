@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param([string]$Directory)
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $configPath = Join-Path $PSScriptRoot 'config.env'
 if (-not (Test-Path -LiteralPath $configPath)) { throw 'Run install-llmforge.ps1 first to create deployment/windows/config.env.' }
 
