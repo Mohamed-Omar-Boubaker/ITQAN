@@ -62,35 +62,14 @@
       </section>
 
       <section class="install-section wrap" id="install">
-        <div class="section-heading"><span class="section-kicker">GET STARTED</span><h2>From download to <span>your first model.</span></h2><p>The Windows download is a ZIP source package, not a one-click .exe. Run setup once; it prepares the app and creates a desktop shortcut.</p></div>
-        <div class="install-requirements">
-          <div><span class="requirement-icon">i</span><div><b>Before you start</b><p>Windows 11 x64, internet access, and Windows Package Manager (winget / App Installer). Leave several GB free for app tools; models need additional space.</p><small>If winget is missing, install <a href="https://apps.microsoft.com/detail/9nblggh4nns1" target="_blank" rel="noreferrer">App Installer from Microsoft</a>, then reopen PowerShell.</small></div></div>
-          <button class="copy-button" type="button" data-copy-target="#install-requirements-copy" aria-label="Copy requirements" title="Copy requirements"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
-        </div>
-        <p class="install-copy-source" id="install-requirements-copy" aria-hidden="true">Requirements: Windows 11 x64, internet access, winget (Windows Package Manager / App Installer), and several GB of free disk space for application tools. Model files need additional space. If winget is missing, install App Installer from Microsoft and reopen PowerShell.</p>
-        <div class="install-steps">
-          <article class="install-step">
-            <div class="install-step-top"><div><span class="step-number">01</span><h3>Download and extract</h3></div><button class="copy-button" type="button" data-copy-target="#install-step-1" aria-label="Copy step 1" title="Copy step 1"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
-            <div class="install-step-content" id="install-step-1"><p>Download <a href="https://github.com/Mohamed-Omar-Boubaker/ITQAN/releases/latest/download/LLMForge-Windows.zip">LLMForge-Windows.zip</a>, then extract it to a folder you can write to. Keep the extracted folder; the shortcut uses files in that folder.</p></div>
-          </article>
-          <article class="install-step">
-            <div class="install-step-top"><div><span class="step-number">02</span><h3>Run first-time setup</h3></div><button class="copy-button" type="button" data-copy-target="#install-step-2" aria-label="Copy step 2 command" title="Copy step 2 command"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
-            <div class="install-step-content" id="install-step-2"><p>Open the extracted folder in File Explorer. Click the address bar, type <code>powershell</code>, and press Enter. In the PowerShell window, run:</p><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\install-llmforge.ps1</code></pre></div>
-          </article>
-          <article class="install-step">
-            <div class="install-step-top"><div><span class="step-number">03</span><h3>Answer the setup prompts</h3></div><button class="copy-button" type="button" data-copy-target="#install-step-3" aria-label="Copy step 3" title="Copy step 3"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
-            <div class="install-step-content" id="install-step-3"><p>Confirm installation of missing tools when asked (JDK 21, Python, Node.js, Maven, and PostgreSQL 16). Complete the PostgreSQL installer and remember its <code>postgres</code> administrator password. In setup, choose where ITQAN stores its data, set the separate <code>llmforge</code> app-database password, and enter the PostgreSQL administrator password so setup can create the local database. Setup then installs app dependencies and CPU tools, builds the app, and creates the <b>LLMForge</b> desktop shortcut.</p></div>
-          </article>
-          <article class="install-step">
-            <div class="install-step-top"><div><span class="step-number">04</span><h3>Open ITQAN</h3></div><button class="copy-button" type="button" data-copy-target="#install-step-4" aria-label="Copy step 4" title="Copy step 4"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
-            <div class="install-step-content" id="install-step-4"><p>Double-click the <b>LLMForge</b> shortcut. It starts the local services and opens the app in your browser at <code>http://127.0.0.1:5173</code>. Keep the extracted folder in place.</p></div>
-          </article>
-          <article class="install-step">
-            <div class="install-step-top"><div><span class="step-number">05</span><h3>Add a model</h3></div><button class="copy-button" type="button" data-copy-target="#install-step-5" aria-label="Copy step 5" title="Copy step 5"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
-            <div class="install-step-content" id="install-step-5"><p>No model weights are included. Import a compatible model from your computer, or preview and confirm a Hugging Face download from inside ITQAN. Optional runtimes such as Ollama are offered separately in the app.</p></div>
-          </article>
-        </div>
-        <p class="install-note">Need to stop the app? Use the included <code>deployment\windows\stop-llmforge.bat</code>. Your model and job data stays in the separate data folder.</p>
+        <div class="section-heading"><span class="section-kicker">GET STARTED</span><h2>Install <span>ITQAN.</span></h2></div>
+        <ol class="install-steps install-instructions">
+          <li><span>Open the extracted ITQAN folder in PowerShell.</span></li>
+          <li><span>Run:</span><div class="install-command"><pre><code id="install-command">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\install-llmforge.ps1</code></pre><button class="copy-button" type="button" data-copy-target="#install-command" aria-label="Copy PowerShell command" title="Copy PowerShell command"><svg class="copy-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><svg class="check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div></li>
+          <li><span>Approve installing any missing prerequisites. The PostgreSQL installer needs the user to finish its setup and choose its administrator password. ITQAN setup then asks for database passwords, prepares the app, and creates an <b>LLMForge</b> desktop shortcut.</span></li>
+          <li><span>Double-click that shortcut. It starts the local services and opens ITQAN in the browser at <code>http://127.0.0.1:5173</code>.</span></li>
+          <li><span>Import or download a model to start using the workflows. Models aren’t included in the ZIP.</span></li>
+        </ol>
       </section>
 
       <section class="features-section wrap" id="features">
