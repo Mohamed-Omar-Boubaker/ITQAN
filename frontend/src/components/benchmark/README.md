@@ -1,3 +1,3 @@
 # Benchmark components
 
-Reusable benchmark request forms and result elements belong here. Feature pages own request state and call Java through `services/`; shared components should not execute tools or fabricate missing measurement fields. See [benchmark acceptance](../../../../docs/testing/acceptance-matrix.md).
+Reusable benchmark request forms and result elements belong here. `BenchmarkResultsDashboard` turns recorded throughput, memory, time, runtime, and unavailable fields into metric cards, run charts, and a statistics table; `ExperimentMetricComparison` charts/table-renders saved measured metrics and suppresses cross-run charts when fingerprints differ. Feature pages own request state and call Java through `services/`; shared components should not execute tools or fabricate missing measurement fields. See [benchmark acceptance](../../../../docs/testing/acceptance-matrix.md).

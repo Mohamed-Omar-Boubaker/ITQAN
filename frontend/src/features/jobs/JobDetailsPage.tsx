@@ -6,6 +6,8 @@ import { LoadingState } from '@/components/common/LoadingState'
 import { cancelJob, getJob, getJobLogs, retryJob } from '@/services/jobs.service'
 import type { JobLogPage } from '@/types/jobs'
 import { GenerationEvaluationDashboard } from '@/components/evaluation/GenerationEvaluationDashboard'
+import { BenchmarkResultsDashboard } from '@/components/benchmark/BenchmarkResultsDashboard'
+import { OptimizationResultsDashboard } from '@/components/quantization/OptimizationResultsDashboard'
 
 export default function JobDetailsPage() {
   const { id = '' } = useParams()
@@ -47,6 +49,8 @@ export default function JobDetailsPage() {
       {value.errorMessage && <p role="alert" className="mt-3 text-sm text-bad">{value.errorCode}: {value.errorMessage}</p>}
     </div>
     {value.jobType === 'EVALUATE' && value.result?.kind === 'generation_evaluation' && <GenerationEvaluationDashboard logs={{ entries: logEntries, next: logCursor }} finalResult={value.result} />}
+    {value.jobType === 'BENCHMARK' && value.result?.kind === 'benchmark' && <BenchmarkResultsDashboard result={value.result} />}
+    {value.jobType === 'OPTIMIZE' && Boolean(value.result?.output_info) && <OptimizationResultsDashboard result={value.result!} />}
     {value.jobType === 'EVALUATE' && value.result?.kind === 'generation_evaluation' && typeof value.result.samples_file === 'string' && <a className="inline-flex rounded-md border border-line px-3 py-2 text-sm hover:bg-bg" href={`/api/v1/jobs/${value.id}/samples`}>Download saved prompt and generation samples</a>}
     {value.result && <details className="rounded-lg border border-line bg-surface p-4"><summary className="cursor-pointer font-medium">Full job result data</summary><pre className="mt-3 max-h-[36rem] overflow-auto rounded bg-bg p-3 text-xs">{JSON.stringify(value.result, null, 2)}</pre></details>}
     <div className="rounded-lg border border-line bg-surface p-4"><h2 className="font-semibold">Job logs</h2>

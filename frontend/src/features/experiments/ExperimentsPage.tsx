@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
+import { ExperimentMetricComparison } from '@/components/benchmark/ExperimentMetricComparison'
 import { listJobs } from '@/services/jobs.service'
 import { listModels } from '@/services/models.service'
 import { createExperiment, deleteExperiment, exportExperimentComparison, listExperimentJobs, listExperiments, updateExperiment, type ExperimentArtifactRole, type SaveExperimentRequest } from '@/services/experiments.service'
@@ -14,6 +15,25 @@ type MemberDraft = Record<string, ExperimentArtifactRole>
 function downloadBlob(name: string, content: Blob) {
   const url = URL.createObjectURL(content)
   const link = document.createElement('a'); link.href = url; link.download = name; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function readComparisonMetrics(result: Record<string, unknown> | null): Record<string, unknown> {
+  if (!result) return {}
+  if (result.metrics && typeof result.metrics === 'object' && !Array.isArray(result.metrics)) return result.metrics as Record<string, unknown>
+  const models = result.models && typeof result.models === 'object' && !Array.isArray(result.models) ? result.models as Record<string, unknown> : {}
+  const metrics: Record<string, unknown> = {}
+  for (const [modelId, modelValue] of Object.entries(models)) {
+    const model = modelValue && typeof modelValue === 'object' && !Array.isArray(modelValue) ? modelValue as Record<string, unknown> : {}
+    const label = typeof model.display_name === 'string' ? model.display_name : modelId.slice(0, 8)
+    for (const [task, taskValue] of Object.entries(model.tasks && typeof model.tasks === 'object' ? model.tasks as Record<string, unknown> : {})) {
+      const score = taskValue && typeof taskValue === 'object' ? (taskValue as Record<string, unknown>).score : null
+      if (score) metrics[`${label}.${task}.score`] = score
+    }
+    for (const [name, value] of Object.entries(model.performance && typeof model.performance === 'object' ? model.performance as Record<string, unknown> : {})) metrics[`${label}.${name}`] = value
+    if (typeof model.file_size_bytes === 'number') metrics[`${label}.file_size_bytes`] = model.file_size_bytes
+    if (typeof model.peak_rss_bytes === 'number') metrics[`${label}.peak_rss_bytes`] = model.peak_rss_bytes
+  }
+  return metrics
 }
 
 export default function ExperimentsPage() {
@@ -52,11 +72,10 @@ export default function ExperimentsPage() {
     jobId: job.id, jobType: job.jobType, createdAt: job.finishedAt ?? job.createdAt,
     fingerprint: typeof job.result?.config_fingerprint === 'string' ? job.result.config_fingerprint : null,
     config: job.result?.config ?? job.result?.comparability ?? {},
-    metrics: job.result?.metrics && typeof job.result.metrics === 'object' ? job.result.metrics as Record<string, unknown> : {},
+    metrics: readComparisonMetrics(job.result),
     model: job.result?.model ?? {},
   })), [jobs.data, pinnedJobs])
   const chosen = runs.filter((run) => selected.includes(run.jobId))
-  const metrics = Array.from(new Set(chosen.flatMap((run) => Object.keys(run.metrics))))
   const exportReport = useMutation({
     mutationFn: (format: 'CSV' | 'JSON') => exportExperimentComparison(chosen.map((run) => run.jobId), format),
     onSuccess: (blob, format) => downloadBlob(`llmforge-comparison.${format.toLowerCase()}`, blob),
@@ -130,7 +149,7 @@ export default function ExperimentsPage() {
     {chosen.length > 0 && <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Selected results ({chosen.length})</h2><div className="flex gap-2"><button type="button" disabled={chosen.length < 2 || exportReport.isPending} onClick={() => exportReport.mutate('JSON')} className="rounded-md border border-line px-3 py-2 text-sm disabled:opacity-50">Export JSON</button><button type="button" disabled={chosen.length < 2 || exportReport.isPending} onClick={() => exportReport.mutate('CSV')} className="rounded-md border border-line px-3 py-2 text-sm disabled:opacity-50">Export CSV</button></div></div>
       {exportReport.isError && <ErrorState error={exportReport.error} title="Could not export comparison" />}
-      <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="border-b border-line text-xs uppercase text-muted"><tr><th className="px-3 py-2">Metric</th>{chosen.map((run) => <th key={run.jobId} className="px-3 py-2">{run.jobType} · {run.jobId.slice(0, 8)}</th>)}</tr></thead><tbody className="divide-y divide-line">{metrics.map((metric) => <tr key={metric}><th className="px-3 py-2 font-medium">{metric}</th>{chosen.map((run) => <td key={run.jobId} className="px-3 py-2 font-mono text-xs">{JSON.stringify(run.metrics[metric] ?? 'Not reported')}</td>)}</tr>)}</tbody></table></div>
+      <ExperimentMetricComparison runs={chosen.map((run) => ({ jobId: run.jobId, jobType: run.jobType, fingerprint: run.fingerprint, metrics: run.metrics }))} />
       <details><summary className="cursor-pointer text-sm text-accent">Inspect configs and model details</summary><pre className="mt-2 max-h-96 overflow-auto rounded bg-bg p-3 text-xs">{JSON.stringify(chosen.map(({ jobId, config, model }) => ({ jobId, config, model })), null, 2)}</pre></details>
       <p className="text-xs text-muted">The export preserves each run’s own metric shape. Comparing results across different fingerprints, model/runtime, or hardware may be invalid.</p>
     </div>}
