@@ -4,24 +4,26 @@ This guide covers a fresh source checkout on Windows 11. LLMForge runs on your c
 
 ## 1. Install prerequisites
 
-Install these before running the project installer:
+The project installer now checks for the required tools and offers to install missing ones through Windows Package Manager (`winget`). Confirm once to install JDK 21, Python 3.11+, Node.js LTS, Maven, and PostgreSQL 16. PostgreSQL's installer stays visible so you can choose its local administrator password. Windows may request administrator approval for machine-wide installers. If `winget` is missing, install **App Installer** from Microsoft Store and rerun setup.
+
+Supported machine:
 
 - **Windows 11 x64** and PowerShell 5.1 or newer.
 - **JDK 21** (not just a JRE). Set `JAVA_HOME` to the JDK folder if Windows does not find it automatically.
 - **Python 3.11+** with the `python` command available.
-- **Node.js 22 LTS** with npm available.
+- **Node.js LTS** with npm available.
 - **Maven 3.9+** with `mvn` on `PATH`.
 - **PostgreSQL 16+** installed and its Windows service running. The PostgreSQL `psql` client must be available on `PATH` or under `%ProgramFiles%\PostgreSQL\16\bin`.
 
 Optional: install Ollama if you want its local model API. On first launch, ITQAN downloads and configures the official llama.cpp CPU tools, matching HF converter dependencies, and ONNX Runtime CPU quantization packages. This requires internet access and can take several minutes. Model files can require tens or hundreds of gigabytes; choose a data drive with enough free space.
 
-Check the prerequisites without changing the computer:
+You can still inspect prerequisites without installing anything:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\check-environment.ps1
 ```
 
-Resolve every `[MISSING]` item before continuing. Ollama is optional. The installer does not install Java, Python, Node.js, Maven, PostgreSQL, or Windows services for them.
+Ollama is optional. Setup does not install it unless you choose to install it separately.
 
 ## 2. Install LLMForge
 
@@ -71,7 +73,7 @@ The desktop launcher prepares the supported CPU model tools automatically before
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\setup-llamacpp.ps1
 ```
 
-The preparation script downloads an official llama.cpp Windows x64 CPU release and matching source, installs converter and ONNX Runtime CPU packages, and records the tool paths in `config.env`. It needs internet access. You can provide a previously downloaded llama.cpp tool directory by running `setup-llamacpp.ps1 -Directory C:\path\to\llama.cpp\bin`. GPTQ and AWQ run through GPTQModel's portable CPU backends. Install their isolated, multi-gigabyte PyTorch/GPTQModel runtime from **Settings → Optional quantization tools** after confirming the download. EXL2 remains unavailable on CPU-only Windows machines because its conversion path requires compatible CUDA hardware and libraries.
+The preparation script downloads an official llama.cpp Windows x64 CPU release and matching source, installs converter and ONNX Runtime CPU packages, and records the tool paths in `config.env`. It needs internet access. You can provide a previously downloaded llama.cpp tool directory by running `setup-llamacpp.ps1 -Directory C:\path\to\llama.cpp\bin`. GPTQ and AWQ run through GPTQModel's portable CPU backends. Install their isolated, multi-gigabyte PyTorch/GPTQModel runtime from **Settings → Optional quantization tools** after confirming the download. EXL2 has a real ExLlamaV2 conversion job and a consent-driven isolated CUDA tool installer in Settings. It requires an NVIDIA CUDA GPU; setup installs CUDA PyTorch, converter source, and, on Windows, CUDA Toolkit 12.6 and Visual Studio 2022 C++ Build Tools if missing. Windows may request administrator approval, and this installation can use several gigabytes. EXL2 cannot execute on a CPU-only computer.
 
 Ollama is optional. If installed locally, the desktop launcher starts its API automatically when needed. If it is missing, the Ollama page links to the official Windows installer; install it once, then use **Check again**. Hugging Face preview works without downloading; an actual model download needs internet and explicit confirmation in the UI. Gated repositories also need a locally configured Hugging Face token.
 

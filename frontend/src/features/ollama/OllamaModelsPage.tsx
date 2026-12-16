@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { getOllamaStatus, listOllamaModels, previewOllamaModel, pullOllamaModel, showOllamaModel } from '@/services/ollama.service'
 import { registerOllamaModel } from '@/services/models.service'
+import { getToolsStatus, installOllama } from '@/services/tools.service'
 
 function size(bytes: number | undefined) {
   if (bytes == null || !Number.isFinite(bytes)) return '—'
@@ -22,6 +23,8 @@ export default function OllamaModelsPage() {
   const navigate = useNavigate()
   const client = useQueryClient()
   const status = useQuery({ queryKey: ['ollama', 'status'], queryFn: getOllamaStatus, refetchInterval: 15_000, retry: false })
+  const ollamaInstaller = useQuery({ queryKey: ['optional-tools'], queryFn: getToolsStatus, refetchInterval: (query) => query.state.data?.ollama.phase === 'downloading' || query.state.data?.ollama.phase === 'launching' ? 1500 : 15_000, retry: false })
+  const installOllamaMutation = useMutation({ mutationFn: installOllama, onSuccess: () => { void ollamaInstaller.refetch(); window.setTimeout(() => void status.refetch(), 2500) } })
   const models = useQuery({ queryKey: ['ollama', 'models'], queryFn: listOllamaModels, enabled: status.data?.available === true, refetchInterval: 30_000, retry: false })
   const detail = useQuery({ queryKey: ['ollama', 'show', selected], queryFn: () => showOllamaModel(selected), enabled: Boolean(selected), retry: false })
   const preview = useMutation({ mutationFn: previewOllamaModel, onSuccess: (data) => setSelectedPullModel(data.name) })
@@ -43,8 +46,21 @@ export default function OllamaModelsPage() {
         {!status.data.available && <p className="mt-1 text-sm text-muted">{status.data.error} {status.data.hint}</p>}
         <p className="mt-1 text-xs text-muted">Endpoint: {status.data.host}</p>
         {!status.data.available && <div className="mt-3 rounded-md border border-line bg-bg p-3">
-          <p className="text-sm">Ollama is optional. Download and install it once; the ITQAN desktop launcher will start its local service automatically.</p>
-          <a href="https://ollama.com/download/OllamaSetup.exe" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink">Download and install Ollama for Windows</a>
+          <p className="text-sm">Ollama is optional. ITQAN can download and open its official Windows installer after you confirm. Finish the one-time Windows setup; the ITQAN launcher starts Ollama automatically afterward.</p>
+          {ollamaInstaller.data && <div className="mt-2 flex flex-wrap items-center gap-3">
+            {ollamaInstaller.data.phase === 'downloading' || ollamaInstaller.data.phase === 'launching' ? <span role="status" className="text-sm text-accent">{ollamaInstaller.data.progress}% · {ollamaInstaller.data.message}</span>
+              : <button type="button" disabled={ollamaInstaller.data.installed || installOllamaMutation.isPending} onClick={() => {
+                const accepted = window.confirm('Download and open the official Ollama for Windows installer? The installer is provided by ollama.com and will ask you to complete Windows setup.');
+                if (accepted) installOllamaMutation.mutate();
+              }} className="inline-flex rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink disabled:opacity-50">
+                {ollamaInstaller.data.installed ? 'Ollama installed' : installOllamaMutation.isPending ? 'Starting…' : ollamaInstaller.data.phase === 'installer-open' ? 'Open Ollama installer' : 'Download and install Ollama'}
+              </button>}
+            <span className="text-xs text-muted">{ollamaInstaller.data.message}</span>
+          </div>}
+          {ollamaInstaller.data?.phase === 'downloading' && <div className="mt-2 h-2 overflow-hidden rounded bg-surface"><div className="h-full bg-accent transition-all" style={{ width: `${ollamaInstaller.data.progress}%` }} /></div>}
+          {ollamaInstaller.data?.error && <p role="alert" className="mt-2 text-sm text-bad">{ollamaInstaller.data.error}</p>}
+          {ollamaInstaller.isError && <ErrorState error={ollamaInstaller.error} title="Could not prepare Ollama installer" />}
+          {installOllamaMutation.isError && <ErrorState error={installOllamaMutation.error} title="Could not download Ollama" />}
         </div>}
       </div>}
     </div>

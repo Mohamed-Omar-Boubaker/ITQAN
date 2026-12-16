@@ -3,6 +3,9 @@ param([string]$DataDirectory)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $checker = Join-Path $PSScriptRoot 'check-environment.ps1'
+$bootstrap = Join-Path $PSScriptRoot 'bootstrap-prerequisites.ps1'
+& $bootstrap -RepositoryRoot $root
+if ($LASTEXITCODE -ne 0) { throw 'Prerequisite setup did not complete.' }
 $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
 $nodePath = if ($nodeCommand) { $nodeCommand.Source } else { Join-Path $env:ProgramFiles 'nodejs\node.exe' }
 $npmCommand = Get-Command npm -ErrorAction SilentlyContinue

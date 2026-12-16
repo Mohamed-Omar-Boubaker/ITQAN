@@ -35,8 +35,9 @@ def test_capabilities_lists_all_engines_and_formats(client):
     body = client.get("/api/capabilities").json()
     assert {e["status"]["id"] for e in body["engines"]} == {"llamacpp", "gptq", "awq", "exllamav2", "onnxruntime"}
     assert {f["format"] for f in body["formats"]} == {"GGUF", "ONNX", "GPTQ", "AWQ", "EXL2", "SAFETENSORS", "PYTORCH_BIN"}
-    scaffold = next(e for e in body["engines"] if e["status"]["id"] == "gptq")
-    assert scaffold["status"]["implemented"] is False
+    for engine_id in ("gptq", "awq", "exllamav2"):
+        engine = next(e for e in body["engines"] if e["status"]["id"] == engine_id)
+        assert engine["status"]["implemented"] is True
 
 
 def test_unknown_job_404(client):

@@ -87,7 +87,7 @@ class Engine(ABC):
 
 
 class PackageEngine(Engine):
-    """Base for engines whose execution is delegated to optional Python packages (EXL2 currently)."""
+    """Base for optional package-backed engines that explicitly implement this contract."""
 
     required_modules: tuple[str, ...] = ()
     needs_cuda: bool = False

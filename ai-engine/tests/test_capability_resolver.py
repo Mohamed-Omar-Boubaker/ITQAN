@@ -36,13 +36,17 @@ def test_no_llamacpp_means_nothing_available(no_tools_settings, tiny_gguf):
     assert any("not installed" in r for r in entries(m)["quantize_gguf"].reasons)
 
 
-def test_cuda_engines_report_missing_gpu_and_packages(no_tools_settings, hf_dir):
+def test_cpu_quantizers_report_missing_runtime_and_exl2_requires_cuda(no_tools_settings, hf_dir):
     info = default_adapter_registry().inspect(hf_dir())
-    for hw, expect_gpu_reason in ((CPU_ONLY, True), (WITH_GPU, False)):
-        e = entries(build_matrix(info, default_engine_registry(no_tools_settings), hw))["quantize_gptq"]
+    for hw in (CPU_ONLY, WITH_GPU):
+        matrix = entries(build_matrix(info, default_engine_registry(no_tools_settings), hw))
+        e = matrix["quantize_gptq"]
         assert e.status is S.UNAVAILABLE
-        assert any("CUDA" in r for r in e.reasons) is expect_gpu_reason
-        assert any("not implemented" in r for r in e.reasons)          # honest: scaffold only
+        assert any("GPTQModel CPU runtime is not installed" in r for r in e.reasons)
+        exl2 = matrix["quantize_exl2"]
+        assert any("not installed" in r for r in exl2.reasons)
+    cpu_exl2 = entries(build_matrix(info, default_engine_registry(no_tools_settings), CPU_ONLY))["quantize_exl2"]
+    assert any("No NVIDIA CUDA GPU" in r for r in cpu_exl2.reasons)
 
 
 def test_convert_unavailable_reasons(no_tools_settings, hf_dir):

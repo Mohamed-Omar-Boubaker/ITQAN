@@ -7,7 +7,7 @@ This folder documents current inspection scope and installed-tool-dependent oper
 | GGUF (single or split) | header, tensors, quantization, shard completeness, truncation | quantize, copy, imatrix, benchmark, perplexity |
 | Safetensors (HF directory) | config, tokenizer, shards (index-checked), param count | convert → GGUF, convert → quantized GGUF (architecture must be registered in the installed converter) |
 | PyTorch `.bin` | file listing only (never unpickled) | none (convert to Safetensors first) |
-| GPTQ / AWQ / EXL2 | detected from `quantization_config` / marker files | no quantization execution workflow in this release; reported Unavailable |
+| GPTQ / AWQ / EXL2 | detected from `quantization_config` / marker files | GPTQ and AWQ quantize full Hugging Face Safetensors directories using local CPU calibration; EXL2 quantizes them on NVIDIA CUDA hardware |
 | ONNX | file listing and graph metadata | CPU dynamic weight quantization for a single self-contained `.onnx` file |
 
 Multimodal models, adapter-only (LoRA) directories and incomplete downloads are flagged and block conversion.

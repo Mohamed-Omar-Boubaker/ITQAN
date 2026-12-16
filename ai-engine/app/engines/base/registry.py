@@ -31,6 +31,6 @@ def default_engine_registry(settings: Settings) -> EngineRegistry:
 
     reg = EngineRegistry()
     reg.register(LlamaCppEngine(settings))
-    for eng in (GptqEngine(settings), AwqEngine(settings), Exl2Engine(), OnnxRuntimeEngine()):
+    for eng in (GptqEngine(settings), AwqEngine(settings), Exl2Engine(settings), OnnxRuntimeEngine()):
         reg.register(eng)
     return reg

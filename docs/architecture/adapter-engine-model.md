@@ -6,7 +6,7 @@ Two independent plug-in axes, both in `ai-engine/app`:
   (GGUF key/values + tensor table; Safetensors JSON header; HF `config.json`). Pickle-based `.bin` files are never unpickled.
   Order in `default_adapter_registry()` matters: quantized/ONNX/GGUF are tried before generic Safetensors/PyTorch.
 * **Optimization engines** (`engines/`): `operations()`, `evaluate(model, hardware)`, `validate(...)`, `estimate_resources(...)`, `execute(...)`.
-  `llamacpp` implements GGUF quantization/conversion. `onnxruntime` implements CPU dynamic weight quantization for single-file graphs without external weights. `gptq` and `awq` execute calibration-based CPU jobs through a separate GPTQModel virtual environment; outputs are inspected, checksummed and published as independent artifacts. `exllamav2` needs a compatible CUDA GPU/toolchain and remains unavailable on CPU-only systems.
+  `llamacpp` implements GGUF quantization/conversion. `onnxruntime` implements CPU dynamic weight quantization for single-file graphs without external weights. `gptq` and `awq` execute calibration-based CPU jobs through a separate GPTQModel virtual environment; outputs are inspected, checksummed and published as independent artifacts. `exllamav2` runs a real two-pass EXL2 converter job in an isolated CUDA environment; it is unavailable on CPU-only systems.
 
 `capabilities/resolver.build_matrix()` asks every engine to `evaluate()` the inspected model on the detected hardware and returns
 `AVAILABLE | AVAILABLE_WITH_WARNINGS | UNAVAILABLE` entries with concrete reasons, plus the formats reachable via available operations.

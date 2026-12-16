@@ -4,7 +4,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { getCapabilities, getHealth } from '@/services/system.service'
 import { defaultPreferences, getUserPreferences, loadUserPreferences, saveUserPreferences, type UserPreferences } from '@/services/settings.service'
-import { getToolsStatus, installGptqModel } from '@/services/tools.service'
+import { getToolsStatus, installExl2, installGptqModel } from '@/services/tools.service'
 
 export default function SettingsPage() {
   const [preferences, setPreferences] = useState<UserPreferences>(() => getUserPreferences())
@@ -14,8 +14,9 @@ export default function SettingsPage() {
   useEffect(() => { if (savedPreferences.data) setPreferences(savedPreferences.data) }, [savedPreferences.data])
   const health = useQuery({ queryKey: ['health'], queryFn: getHealth, refetchInterval: 15_000 })
   const capabilities = useQuery({ queryKey: ['capabilities'], queryFn: getCapabilities, refetchInterval: 60_000 })
-  const tools = useQuery({ queryKey: ['optional-tools'], queryFn: getToolsStatus, refetchInterval: (query) => query.state.data?.quantization.phase === 'installing' ? 2000 : 30_000, retry: false })
+  const tools = useQuery({ queryKey: ['optional-tools'], queryFn: getToolsStatus, refetchInterval: (query) => query.state.data?.quantization.phase === 'installing' || query.state.data?.exl2.phase === 'installing' ? 2000 : 30_000, retry: false })
   const installTools = useMutation({ mutationFn: installGptqModel, onSuccess: () => { void tools.refetch(); void capabilities.refetch() } })
+  const installExl2Tools = useMutation({ mutationFn: installExl2, onSuccess: () => { void tools.refetch(); void capabilities.refetch() } })
   const data = capabilities.data as { hardware?: Record<string, unknown>; engines?: Array<{ status?: { id?: string; name?: string; installed?: boolean; implemented?: boolean; version?: string | null } }> } | undefined
   return <section className="space-y-5">
     <div><p className="text-sm text-muted">Local service diagnostics</p><h1 className="text-2xl font-semibold">Settings</h1></div>
@@ -49,8 +50,23 @@ export default function SettingsPage() {
         {tools.data.quantization.error && <p role="alert" className="mt-3 text-sm text-bad">{tools.data.quantization.error}</p>}
         {!!tools.data.quantization.log?.length && <details className="mt-3"><summary className="cursor-pointer text-sm text-muted">Setup details</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg p-2 text-xs">{tools.data.quantization.log.join('\n')}</pre></details>}
       </div>}
-      {tools.data?.exl2 && <p className="mt-3 text-sm text-muted"><strong>EXL2:</strong> {tools.data.exl2.message}</p>}
+      {tools.data?.exl2 && <div className="mt-3 rounded-md border border-line p-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h3 className="font-medium">EXL2 · NVIDIA CUDA only</h3><p className="mt-1 text-sm text-muted">{tools.data.exl2.message}{tools.data.exl2.version ? ` · ${tools.data.exl2.version}` : ''}</p></div>
+          {tools.data.exl2.phase === 'installing' ? <span role="status" className="text-sm text-accent">{tools.data.exl2.progress}% · Setting up…</span>
+            : <button type="button" disabled={!tools.data.exl2.gpu_available || tools.data.exl2.installed || installExl2Tools.isPending} onClick={() => {
+              const accepted = window.confirm('Download CUDA-enabled PyTorch and the official ExLlamaV2 converter, then build its isolated GPU extension? ITQAN also installs CUDA Toolkit 12.6 and Visual Studio 2022 C++ Build Tools if missing. This may use several gigabytes and Windows may request administrator approval.');
+              if (accepted) installExl2Tools.mutate();
+            }} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50">
+              {tools.data.exl2.installed ? 'Installed' : !tools.data.exl2.gpu_available ? 'NVIDIA GPU required' : installExl2Tools.isPending ? 'Starting…' : 'Install EXL2 tools'}
+            </button>}
+        </div>
+        {tools.data.exl2.phase === 'installing' && <div className="mt-3 h-2 overflow-hidden rounded bg-bg"><div className="h-full bg-accent transition-all" style={{ width: `${tools.data.exl2.progress}%` }} /></div>}
+        {tools.data.exl2.error && <p role="alert" className="mt-3 text-sm text-bad">{tools.data.exl2.error}</p>}
+        {!!tools.data.exl2.log?.length && <details className="mt-3"><summary className="cursor-pointer text-sm text-muted">EXL2 setup details</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg p-2 text-xs">{tools.data.exl2.log.join('\n')}</pre></details>}
+      </div>}
       {installTools.isError && <ErrorState error={installTools.error} title="Could not start tool setup" />}
+      {installExl2Tools.isError && <ErrorState error={installExl2Tools.error} title="Could not start EXL2 tool setup" />}
     </div>
     <form className="rounded-lg border border-line bg-surface p-4" onSubmit={(event) => { event.preventDefault(); setSavedAt(null); savePreferences.mutate(preferences) }}>
       <h2 className="font-semibold">Workflow defaults</h2><p className="mt-1 text-sm text-muted">Saved in the local application database and cached in this browser. These values prefill new evaluation and benchmark forms; each run still records the settings you actually use.</p>

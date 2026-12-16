@@ -17,7 +17,7 @@ export const quantizeOp: OperationDescriptor = {
 
 const gptq: CompatibilityEntry = {
   engine_id: 'gptq', engine_name: 'GPTQ (GPTQModel)', status: 'UNAVAILABLE', warnings: [],
-  reasons: ['No CUDA-capable GPU detected.', 'Adapter scaffolded, but its execution workflow is not implemented in this release.'],
+  reasons: ['GPTQModel CPU runtime is not installed. Install it from Settings.'],
   operation: { ...quantizeOp, id: 'quantize_gptq', engine_id: 'gptq', label: 'Quantize to GPTQ', output_format: 'GPTQ', params: [], presets: [] },
 }
 

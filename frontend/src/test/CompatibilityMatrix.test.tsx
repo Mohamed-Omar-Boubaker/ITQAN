@@ -17,7 +17,7 @@ describe('CompatibilityMatrix', () => {
 
   it('explains why an operation is unavailable, with text rather than colour alone', () => {
     render(<CompatibilityMatrix matrix={matrix} selected={null} onSelect={() => {}} />)
-    expect(screen.getByText('No CUDA-capable GPU detected.')).toBeInTheDocument()
+    expect(screen.getByText('GPTQModel CPU runtime is not installed. Install it from Settings.')).toBeInTheDocument()
     expect(screen.getByText('Unavailable')).toBeInTheDocument()
     expect(screen.getByText('Available with caveats')).toBeInTheDocument()
     expect(screen.getByText(/Formats reachable from this model: GGUF/)).toBeInTheDocument()

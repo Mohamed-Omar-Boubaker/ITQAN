@@ -4,9 +4,9 @@ This directory contains the Windows installer, environment checker, data-root co
 
 ## Expected operator flow
 
-1. Follow the [complete Windows install and run guide](../../docs/installation/windows.md), then run `check-environment.ps1` to inspect prerequisites.
+1. Follow the [complete Windows install and run guide](../../docs/installation/windows.md). `install-llmforge.ps1` detects missing build tools and offers to install them through winget; `check-environment.ps1` remains a read-only diagnostic.
 2. Use the installer/configuration flow to set the data root and database connection. Database administrator credentials should be entered interactively; secrets do not belong in source files.
-3. First launch prepares the llama.cpp CPU toolchain, matching HF converter, and ONNX CPU quantization packages. This first setup needs internet access. If Ollama is installed, the launcher starts its local API automatically; the Ollama screen offers the official installer when it is missing.
+3. First launch prepares the llama.cpp CPU toolchain, matching HF converter, and ONNX CPU quantization packages. This first setup needs internet access. If Ollama is installed, the launcher starts its local API automatically; from the Ollama page, the user can confirm a download of the official installer and open it.
 4. Use the desktop shortcut or `start-llmforge.ps1`. The launcher starts the AI engine, Java backend, and Vite frontend, waits for health, and opens the app at `127.0.0.1:5173`.
 5. Use `stop-llmforge.ps1` for an owned-process stop. This should leave artifacts and database content in place.
 

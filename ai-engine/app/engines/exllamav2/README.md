@@ -2,11 +2,13 @@
 
 ## Purpose
 
-This folder groups project files for the exllamav2 part of LLMForge.
+This engine runs ExLlamaV2's two-pass conversion workflow for full Hugging Face Safetensors directories. It measures quantization error, allocates per-layer bitrates, generates EXL2 weights, inspects the compiled output, and publishes it as a derived artifact. Target BPW, output-head BPW, optional calibration data, row count, and sample length are configurable. `.txt` and `.jsonl` calibration inputs are converted to Parquet inside the job workspace; `.parquet` can be used directly. If no corpus is supplied, ExLlamaV2 uses its built-in calibration corpus.
+
+The engine requires an NVIDIA CUDA GPU and an installed isolated ExLlamaV2 CUDA runtime. Settings can download CUDA PyTorch and converter source after the user confirms. On Windows, setup also installs CUDA Toolkit 12.6 and Visual Studio 2022 C++ Build Tools through winget when those components are missing; Windows may request administrator approval. CPU-only operation is unavailable.
 
 ## How this folder fits
 
-Execution-engine integration for this backend family. Operations must be reported as unavailable unless the required tool/runtime is actually detected and supported. The parent module owns the larger workflow and contracts. This directory is not a standalone service.
+The engine reports the workflow unavailable unless a supported NVIDIA CUDA device and its runtime are detected. The parent module owns shared workflow contracts. This directory is not a standalone service.
 
 ## Direct contents
 

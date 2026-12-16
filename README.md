@@ -62,31 +62,78 @@ Every source/project folder has its own README describing that part's purpose, d
 
 ## Install and run on Windows
 
-The supported desktop-style setup uses Windows 11, JDK 21, Python 3.11+, Node.js/npm, Maven, and PostgreSQL 16 with its service running. Install these prerequisites first; the project installer configures LLMForge, but does not install Java, Python, Node.js, Maven, or PostgreSQL. See the [complete Windows setup guide](docs/installation/windows.md) for exact setup and troubleshooting instructions.
+### Requirements
 
-From a PowerShell window in this project folder, run:
+- Windows 11 x64 and PowerShell 5.1 or newer.
+- Internet access during initial setup.
+- Windows Package Manager (`winget`, included with Windows App Installer). ITQAN offers to install JDK 21, Python 3.11+, Node.js LTS, Maven, and PostgreSQL 16 if missing. If `winget` is unavailable, install **App Installer** from Microsoft Store and reopen PowerShell.
+- Several gigabytes of free disk space for app tools. Models can need much more; keep them in the separate ITQAN data folder, not in this Git repository.
+
+### 1. Clone the repository
+
+In PowerShell, choose a writable folder for the project and run:
+
+```powershell
+git clone https://github.com/Mohamed-Omar-Boubaker/ITQAN.git
+Set-Location .\ITQAN
+```
+
+### 2. Install the platform
+
+Run the installer from the repository root:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deployment\windows\install-llmforge.ps1
 ```
 
-The installer creates local data folders and ignored `deployment/windows/config.env`, prepares the Python environment, builds the frontend/backend, configures the app database (with an administrator password prompt on first setup), and creates a desktop shortcut. Then open **LLMForge** from the shortcut or run:
+The installer checks prerequisites and asks once before installing missing tools. Windows may request administrator approval. PostgreSQL's installer remains visible so you can set a password for its `postgres` administrator. Leave the PostgreSQL service running with its default local port, `5432`.
+
+During ITQAN setup:
+
+1. Choose the data directory, or press Enter for `%LOCALAPPDATA%\LLMForge\data`. Model files, datasets, jobs, and results are kept there, outside the project checkout.
+2. Enter a new password for ITQAN's local `llmforge` database user.
+3. Enter the `postgres` administrator password you set in the PostgreSQL installer. These are two different passwords. Setup creates the local `llmforge` database and saves the app password in the ignored file `deployment\windows\config.env`.
+
+Setup then creates the Python environment, prepares the llama.cpp CPU tools and converter, installs ONNX CPU dependencies, builds the frontend and Java backend, and creates the **LLMForge** desktop shortcut. Keep internet access enabled until setup finishes. Never commit or share `deployment\windows\config.env`.
+
+### 3. Start and stop ITQAN
+
+Double-click the **LLMForge** desktop shortcut, or run this from the repository root:
 
 ```powershell
 .\deployment\windows\start-llmforge.bat
 ```
 
-The desktop shortcut starts the local AI engine, Java backend, and Vite frontend, then opens [http://127.0.0.1:5173](http://127.0.0.1:5173). The frontend proxies API requests to the Java backend at port `8080`. Stop its owned services with:
+The app opens at [http://127.0.0.1:5173](http://127.0.0.1:5173). ITQAN starts its local AI engine, Java backend, and frontend; the browser UI uses the Java API on port `8080`. To stop ITQAN's owned services:
 
 ```powershell
 .\deployment\windows\stop-llmforge.bat
 ```
 
-First launch prepares the official llama.cpp CPU tools, the matching Hugging Face-to-GGUF converter and its Python dependencies, and the ONNX Runtime CPU quantization packages under the configured local data directory/app environment. This can take several minutes and requires an internet connection the first time. These are CPU-capable paths; installing packages cannot enable CUDA-only methods on a machine without a compatible NVIDIA GPU.
+The stop script leaves the database, models, and other user data in place.
+
+### 4. Add a model and start using the workflows
+
+ITQAN does not include model weights. Import a compatible model from disk or use the Hugging Face page to preview and explicitly confirm a download. Keep local model files in the configured data folder. Then choose a supported operation in Optimization Studio, or select models and a dataset in Evaluation or Benchmarks.
+
+Optional integrations are set up only when you choose them:
+
+- **Ollama:** open **Ollama Models** and confirm the official installer download if Ollama is not installed. Finish its Windows installer once; the ITQAN launcher starts its local service on later app starts.
+- **GPTQ/AWQ:** in **Settings**, confirm **Install CPU quantization tools**. These use CPU and can take several gigabytes of disk space.
+- **EXL2:** in **Settings**, confirm **Install EXL2 tools** on a compatible NVIDIA CUDA computer. ITQAN prepares CUDA PyTorch and can install CUDA Toolkit/C++ build tools. EXL2 does not run on CPU-only machines.
+
+### Troubleshooting
+
+- If PowerShell says scripts are blocked, use the installer command above; its execution-policy bypass applies only to that command.
+- If setup cannot connect to PostgreSQL, confirm the service is running on `127.0.0.1:5432` and rerun the installer with the correct passwords. Keep `config.env` and the data folder between attempts.
+- If the shortcut cannot start the app, check `%LOCALAPPDATA%\LLMForge\startup-error.log` and the log files in the configured data folder. Common causes are occupied ports `5173`, `8080`, or `8001`, or PostgreSQL not running.
+- For model-specific operation limits, use the compatibility reasons shown in Optimization Studio. Tool availability does not guarantee that every architecture fits the installed converter or the computer's memory.
+
+See the [complete Windows installation guide](docs/installation/windows.md) for configuration details and the [user guide](docs/user-guide/README.md) for workflow instructions. Clean-machine Windows installation and full release acceptance have not yet been confirmed on a separate computer.
 
 ### Frontend development mode
 
-The desktop shortcut starts the same frontend automatically. To run it manually, start the local backend services with `start-llmforge.bat`, then in another PowerShell window run:
+The desktop shortcut starts the frontend automatically. For hot reload, start the platform and in another PowerShell window run:
 
 ```powershell
 Set-Location .\frontend
@@ -94,7 +141,8 @@ npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to the Java backend at `127.0.0.1:8080`; the browser does not call the Python service directly.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to the Java service on `127.0.0.1:8080`; it does not call the Python service directly.
+
 
 ## Development commands
 
@@ -124,7 +172,7 @@ These commands exercise automated checks; they do not replace machine-level acce
 
 ## Scope and honest limitations
 
-Operation availability depends on the installed engine and inspected artifact. GGUF quantization and Hugging Face-to-GGUF conversion use llama.cpp; ONNX supports CPU dynamic weight quantization for single-file graphs without external weight data. GPTQ and AWQ are implemented with GPTQModel's CPU backends and require a complete Hugging Face Safetensors directory plus local calibration text. Their isolated CPU PyTorch/GPTQModel runtime is downloaded and configured only after the user confirms in Settings. EXL2 is GPU-bound and remains unavailable on CPU-only machines. Downloading Hub models requires an explicit user action and network access. Ollama is optional; the Windows desktop launcher starts its local API automatically when installed. First-time setup requires internet access; offline use is expected only after tools, packages, and model files are present. Dataset uploads are limited to UTF-8 JSONL/TXT files up to 256 MiB; model-weight uploads are not provided. Flyway V8 backfills terminal legacy evaluation/benchmark jobs at startup. A clean-machine Windows install and full Windows release acceptance remain outstanding; consult the checklist for current evidence.
+Operation availability depends on the installed engine and inspected artifact. The Windows installer offers to install JDK, Python, Node, Maven, and PostgreSQL through winget; PostgreSQL's installer asks the user to choose its local administrator password. First launch prepares llama.cpp, the matching Hugging Face converter, and ONNX CPU packages. GGUF quantization and Hugging Face-to-GGUF conversion use llama.cpp; ONNX supports CPU dynamic weight quantization for single-file graphs without external weight data. GPTQ and AWQ use GPTQModel's CPU backend and require a complete Hugging Face Safetensors directory plus local calibration text. Their isolated runtime is downloaded only after the user confirms in Settings. EXL2 uses an implemented ExLlamaV2 conversion workflow on NVIDIA CUDA hardware; its isolated setup can also install CUDA Toolkit 12.6 and Visual Studio C++ Build Tools after confirmation. CPU-only computers cannot run EXL2. Downloading Hub models requires an explicit user action and internet access. Ollama is optional; the Windows desktop launcher starts its local API automatically when installed, and the Ollama page can download and open its official installer after confirmation. First-time setup requires internet access; offline use is expected only after tools, packages, and model files are present. Dataset uploads are limited to UTF-8 JSONL/TXT files up to 256 MiB; model-weight uploads are not provided. Flyway V8 backfills terminal legacy evaluation/benchmark jobs at startup. A clean-machine Windows install and full Windows release acceptance remain outstanding; consult the checklist for current evidence.
 
 LLMForge does not bundle model weights. Users are responsible for source licenses, dataset terms, and lawful use of downloaded artifacts. No additional model installation is needed to continue with the already registered local Qwen3 artifact.
 

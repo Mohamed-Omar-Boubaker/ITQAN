@@ -31,7 +31,11 @@ $javaPath = if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\ja
 $javaVersion = ''
 if ($javaPath) { $javaVersion = (& $javaPath -version 2>&1 | Select-Object -First 1).ToString() }
 $javaOk = $javaVersion -match 'version "21\.'
-Write-Check 'Java' $javaOk $(if ($javaVersion) { $javaVersion } else { 'JDK 21 is required; java was not found' })
+$javacPath = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\javac.exe' } else { $null }
+$javacOk = $javacPath -and (Test-Path -LiteralPath $javacPath)
+if (-not $javacOk) { $javacOk = [bool](Get-Command javac -ErrorAction SilentlyContinue) }
+$javaOk = $javaOk -and $javacOk
+Write-Check 'Java' $javaOk $(if ($javaVersion -and $javacOk) { "$javaVersion (JDK compiler available)" } elseif ($javaVersion) { "$javaVersion found, but javac is missing (a full JDK is required)" } else { 'JDK 21 is required; java was not found' })
 
 $python = Get-Command python -ErrorAction SilentlyContinue
 $pythonVersion = ''
