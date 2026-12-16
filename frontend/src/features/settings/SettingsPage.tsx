@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
+import { StructuredDataTable } from '@/components/common/StructuredDataTable'
 import { getCapabilities, getHealth } from '@/services/system.service'
 import { defaultPreferences, getUserPreferences, loadUserPreferences, saveUserPreferences, type UserPreferences } from '@/services/settings.service'
 import { getToolsStatus, installExl2, installGptqModel } from '@/services/tools.service'
@@ -26,7 +27,7 @@ export default function SettingsPage() {
     </div>
     <div className="rounded-lg border border-line bg-surface p-4"><h2 className="font-semibold">Detected hardware</h2>
       {capabilities.isPending && <LoadingState label="Detecting available hardware and engines…" />}{capabilities.isError && <ErrorState error={capabilities.error} title="Could not load engine capabilities" />}
-      {data?.hardware && <dl className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(data.hardware).map(([key, value]) => <div key={key} className="rounded border border-line p-3"><dt className="text-xs uppercase text-muted">{key.replaceAll('_', ' ')}</dt><dd className="mt-1 break-words text-sm">{typeof value === 'object' ? JSON.stringify(value) : String(value)}</dd></div>)}</dl>}
+      {data?.hardware && <div className="mt-3"><StructuredDataTable value={data.hardware} label="Hardware property" /></div>}
     </div>
     <div className="rounded-lg border border-line bg-surface p-4"><h2 className="font-semibold">Optimization engines</h2>
       {data?.engines && <ul className="mt-3 divide-y divide-line">{data.engines.map((engine, index) => <li key={engine.status?.id ?? index} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{engine.status?.name ?? engine.status?.id ?? 'Engine'}</span><span className={engine.status?.installed && engine.status.implemented ? 'text-ok' : 'text-muted'}>{engine.status?.implemented ? (engine.status.installed ? `Ready${engine.status.version ? ` · ${engine.status.version}` : ''}` : 'Not installed') : 'Not implemented'}</span></li>)}</ul>}

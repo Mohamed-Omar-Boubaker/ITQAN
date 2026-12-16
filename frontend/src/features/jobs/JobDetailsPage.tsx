@@ -8,6 +8,8 @@ import type { JobLogPage } from '@/types/jobs'
 import { GenerationEvaluationDashboard } from '@/components/evaluation/GenerationEvaluationDashboard'
 import { BenchmarkResultsDashboard } from '@/components/benchmark/BenchmarkResultsDashboard'
 import { OptimizationResultsDashboard } from '@/components/quantization/OptimizationResultsDashboard'
+import { DownloadResultsDashboard } from '@/components/common/DownloadResultsDashboard'
+import { StructuredDataTable } from '@/components/common/StructuredDataTable'
 
 export default function JobDetailsPage() {
   const { id = '' } = useParams()
@@ -51,8 +53,9 @@ export default function JobDetailsPage() {
     {value.jobType === 'EVALUATE' && value.result?.kind === 'generation_evaluation' && <GenerationEvaluationDashboard logs={{ entries: logEntries, next: logCursor }} finalResult={value.result} />}
     {value.jobType === 'BENCHMARK' && value.result?.kind === 'benchmark' && <BenchmarkResultsDashboard result={value.result} />}
     {value.jobType === 'OPTIMIZE' && Boolean(value.result?.output_info) && <OptimizationResultsDashboard result={value.result!} />}
+    {['HF_DOWNLOAD', 'OLLAMA_PULL'].includes(value.jobType) && value.result && <DownloadResultsDashboard result={value.result} />}
     {value.jobType === 'EVALUATE' && value.result?.kind === 'generation_evaluation' && typeof value.result.samples_file === 'string' && <a className="inline-flex rounded-md border border-line px-3 py-2 text-sm hover:bg-bg" href={`/api/v1/jobs/${value.id}/samples`}>Download saved prompt and generation samples</a>}
-    {value.result && <details className="rounded-lg border border-line bg-surface p-4"><summary className="cursor-pointer font-medium">Full job result data</summary><pre className="mt-3 max-h-[36rem] overflow-auto rounded bg-bg p-3 text-xs">{JSON.stringify(value.result, null, 2)}</pre></details>}
+    {value.result && <details className="rounded-lg border border-line bg-surface p-4"><summary className="cursor-pointer font-medium">Additional result details</summary><div className="mt-3"><StructuredDataTable value={value.result} label="Result field" maxRows={120} /></div></details>}
     <div className="rounded-lg border border-line bg-surface p-4"><h2 className="font-semibold">Job logs</h2>
       {logs.isError && <ErrorState error={logs.error} title="Could not load job logs" />}
       {logEntries.length === 0 && <p className="mt-2 text-sm text-muted">No log entries yet.</p>}

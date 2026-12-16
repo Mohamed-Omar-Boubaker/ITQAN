@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
+import { StructuredDataTable } from '@/components/common/StructuredDataTable'
 import { getOllamaStatus, listOllamaModels, previewOllamaModel, pullOllamaModel, showOllamaModel } from '@/services/ollama.service'
 import { registerOllamaModel } from '@/services/models.service'
 import { getToolsStatus, installOllama } from '@/services/tools.service'
@@ -105,7 +106,7 @@ export default function OllamaModelsPage() {
         </tr>)}</tbody></table></div>}
       {selected && <div className="rounded-lg border border-line bg-surface p-4"><div className="flex justify-between gap-2"><h2 className="font-semibold">{selected}</h2><button type="button" className="text-muted" onClick={() => setSelected('')} aria-label="Close model details">Close</button></div>
         {detail.isPending && <LoadingState label="Loading model details…" />}{detail.isError && <ErrorState error={detail.error} title="Could not show model" />}
-        {detail.data && <pre className="mt-3 max-h-96 overflow-auto rounded bg-bg p-3 text-xs">{JSON.stringify(detail.data.show, null, 2)}</pre>}
+        {detail.data && <div className="mt-3"><StructuredDataTable value={detail.data.show} label="Model detail" /></div>}
         {detail.data?.gguf_source?.available && <div className="mt-3 rounded-md border border-line bg-bg p-3">
           <p className="text-sm">This Ollama model has a verified {detail.data.gguf_source.format ?? 'GGUF'} source{detail.data.gguf_source.quantization ? ` · ${detail.data.gguf_source.quantization}` : ''}{detail.data.gguf_source.architecture ? ` · ${detail.data.gguf_source.architecture}` : ''} ({size(detail.data.gguf_source.size_bytes)}).</p>
           <p className="mt-1 text-xs text-muted">Copy it into ITQAN’s model storage to make it available in Optimization Studio. The Ollama original will stay in Ollama.</p>
