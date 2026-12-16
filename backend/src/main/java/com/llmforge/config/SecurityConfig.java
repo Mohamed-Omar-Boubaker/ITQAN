@@ -58,8 +58,8 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource(@Value("${server.port:8080}") String serverPort) {
         CorsConfiguration config = new CorsConfiguration();
         List<String> origins = new ArrayList<>(List.of(
-                "http://127.0.0.1:5173", "http://localhost:5173",
-                "http://127.0.0.1:8080", "http://localhost:8080"));
+                "http://127.0.0.1:8080", "http://localhost:8080",
+                "http://127.0.0.1:8081", "http://localhost:8081"));
         origins.add("http://127.0.0.1:" + serverPort);
         origins.add("http://localhost:" + serverPort);
         config.setAllowedOrigins(origins.stream().distinct().toList());

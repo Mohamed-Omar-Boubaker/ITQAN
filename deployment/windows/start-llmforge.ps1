@@ -35,11 +35,10 @@ foreach ($name in 'models','jobs','tmp','logs','exports','datasets') { New-Item 
 $logs = Join-Path $data 'logs'
 $aiPid = Join-Path $data 'llmforge-ai.pid'
 $backendPid = Join-Path $data 'llmforge-backend.pid'
-$frontendPid = Join-Path $data 'llmforge-frontend.pid'
 $ollamaPid = Join-Path $data 'llmforge-ollama.pid'
 $aiHealth = 'http://127.0.0.1:' + (Setting 'LLMFORGE_PORT' '8001') + '/health'
 $backendHealth = 'http://127.0.0.1:' + (Setting 'SERVER_PORT' '8080') + '/actuator/health'
-$frontendHealth = 'http://127.0.0.1:5173/'
+$appUrl = 'http://127.0.0.1:' + (Setting 'SERVER_PORT' '8080') + '/'
 
 function Wait-Health([string]$url, [int]$seconds, [string]$label) {
     $until = (Get-Date).AddSeconds($seconds)
@@ -153,37 +152,8 @@ if ($localOllama) {
     }
 }
 
-# The desktop shortcut uses the same Vite frontend as development mode. This keeps it
-# aligned with the source UI and avoids opening the backend's API-only 8080 root.
-$frontendReady = $false
-try { Invoke-WebRequest -Uri $frontendHealth -TimeoutSec 2 -UseBasicParsing | Out-Null; $frontendReady = $true } catch { }
-if (-not $frontendReady) {
-    if (Test-Path $frontendPid) {
-        $existing = 0
-        $validPid = [int]::TryParse((Get-Content $frontendPid -Raw), [ref]$existing)
-        $p = if ($validPid) { Get-Process -Id $existing -ErrorAction SilentlyContinue } else { $null }
-        if ($p) { Wait-Health $frontendHealth 30 'Frontend'; $frontendReady = $true }
-        else { Remove-Item -LiteralPath $frontendPid,($frontendPid + '.json') -Force -ErrorAction SilentlyContinue }
-    }
-    if (-not $frontendReady) {
-        $node = (Get-Command node -ErrorAction Stop).Source
-        $vite = Join-Path $root 'frontend\node_modules\vite\bin\vite.js'
-        if (-not (Test-Path -LiteralPath $vite)) { throw 'Frontend dependencies are missing. Run install-llmforge.ps1 first.' }
-        $frontendRoot = Join-Path $root 'frontend'
-        $out = Join-Path $logs 'frontend.stdout.log'; $err = Join-Path $logs 'frontend.stderr.log'
-        $process = Start-Process -FilePath $node -ArgumentList @($vite, '--host', '127.0.0.1', '--strictPort') -WorkingDirectory $frontendRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
-        Set-Content -LiteralPath $frontendPid -Value $process.Id -NoNewline
-        Save-ProcessOwner $frontendPid $process $node
-        try { Wait-Health $frontendHealth 45 'Frontend' }
-        catch {
-            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-            Remove-Item -LiteralPath $frontendPid,($frontendPid + '.json') -Force -ErrorAction SilentlyContinue
-            throw
-        }
-    }
-}
 if (-not $NoBrowser) {
-    $url = $frontendHealth
+    $url = $appUrl
     $edgeCandidates = @(
         (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
         (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')

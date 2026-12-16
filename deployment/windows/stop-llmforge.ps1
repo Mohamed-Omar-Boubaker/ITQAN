@@ -7,7 +7,7 @@ if (Test-Path $configPath) {
     if ($line) { $data = [Environment]::ExpandEnvironmentVariables(($line -replace '^LLMFORGE_DATA_DIR=', '').Trim().Trim('"')) }
 }
 
-foreach ($name in 'llmforge-frontend.pid','llmforge-backend.pid','llmforge-ai.pid','llmforge-ollama.pid') {
+foreach ($name in 'llmforge-backend.pid','llmforge-ai.pid','llmforge-ollama.pid') {
     $pidPath = Join-Path $data $name
     $ownerPath = $pidPath + '.json'
     if (-not (Test-Path -LiteralPath $pidPath)) { continue }

@@ -51,8 +51,7 @@ Double-click the **LLMForge** shortcut, or run from the repository root:
 
 The launcher starts the Python engine and Java backend as hidden, owned processes, waits for their health endpoints, and opens the app in an Edge app window when Edge is available. Otherwise it uses the default browser.
 
-- App opened by the desktop shortcut: [http://127.0.0.1:5173](http://127.0.0.1:5173)
-- Java backend/API: `http://127.0.0.1:8080`
+- App and Java API opened by the desktop shortcut: [http://127.0.0.1:8080](http://127.0.0.1:8080)
 - Health: [http://127.0.0.1:8080/actuator/health](http://127.0.0.1:8080/actuator/health)
 - Java API prefix: `http://127.0.0.1:8080/api/v1`
 - Python engine (internal): `http://127.0.0.1:8001`
@@ -79,7 +78,7 @@ Ollama is optional. If installed locally, the desktop launcher starts its API au
 
 ## 5. Frontend development mode
 
-To use Vite hot reload while keeping the Java/Python services managed by the launcher, start LLMForge first. In a second PowerShell window:
+To use Vite hot reload, run Spring Boot with the `dev` profile on port `8081` and Vite on port `8080`. Do not run the packaged launcher at the same time because the launcher uses port `8080` for the full app. Then run:
 
 ```powershell
 Set-Location .\frontend
@@ -87,9 +86,9 @@ npm ci
 npm run dev
 ```
 
-The desktop shortcut starts Vite automatically and opens [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` to the Java service on port 8080. The built UI is also included in the backend package for deployments that serve the frontend directly from Spring Boot.
+The desktop shortcut opens [http://127.0.0.1:8080](http://127.0.0.1:8080). Spring Boot serves the built UI and Java API from this single address. For frontend hot reload, run the backend with the `dev` profile on port 8081, then start Vite on port 8080; Vite proxies `/api` to the dev backend. The installer packages the built UI in the backend JAR.
 
-Stop Vite with Ctrl+C, then stop LLMForge with `stop-llmforge.bat`. After frontend source changes, `npm run build` creates `frontend\dist`; the installer copies the production assets into Spring Boot resources. Stop the app before rebuilding so Windows can replace the backend JAR.
+Stop the dev servers with Ctrl+C. After frontend source changes, `npm run build` creates `frontend\dist`; the installer copies the production assets into Spring Boot resources. Stop the packaged app before rebuilding so Windows can replace the backend JAR.
 
 ## Database and migrations
 

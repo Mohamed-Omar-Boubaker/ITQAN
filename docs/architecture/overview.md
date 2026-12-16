@@ -1,6 +1,6 @@
 # System architecture
 
-LLMForge is a local-first desktop-style web application. In packaged use, Spring Boot serves the built React assets and the versioned API from loopback. During development, Vite serves the frontend on a separate loopback port. A Java modular monolith coordinates the application; one Python service performs model-aware work. PostgreSQL stores structured state, while large model and dataset bytes remain in the shared filesystem data root.
+LLMForge is a local-first desktop-style web application. In packaged use, Spring Boot serves the built React assets and the versioned API together from `127.0.0.1:8080`. During development, Vite uses that same UI port while Spring Boot runs on `127.0.0.1:8081` behind Vite's API proxy. A Java modular monolith coordinates the application; one Python service performs model-aware work. PostgreSQL stores structured state, while large model and dataset bytes remain in the shared filesystem data root.
 
 ## Component and call-flow diagram
 
@@ -17,7 +17,8 @@ flowchart LR
     Engines -->|argument arrays, timeout, monitoring| Native[llama.cpp and supported inference tools]
     Python -->|configured local API| Ollama[Optional Ollama service]
     Python -. user-approved repository file download .-> Hub[Hugging Face Hub]
-    Browser -->|desktop shortcut / frontend| Vite[Vite server\n127.0.0.1:5173]
+    Browser -->|dev-only hot reload| Vite[Vite server\n127.0.0.1:8080]
+    Vite -->|dev-only API proxy| DevJava[Spring Boot dev profile\n127.0.0.1:8081]
 ```
 
 ## Request ownership
@@ -90,9 +91,9 @@ The line `register derived artifact after success only` is a key lifecycle rule:
 
 | Service | Default bind | Purpose |
 | --- | --- | --- |
-| Spring Boot | `127.0.0.1:8080` | Java API, API docs, health and capabilities. |
+| Spring Boot | `127.0.0.1:8080` packaged; `127.0.0.1:8081` dev | Packaged app UI, Java API, API docs, health and capabilities. |
 | Python FastAPI | `127.0.0.1:8001` | Private execution API called by Java. |
-| Vite | `127.0.0.1:5173` | Frontend; API requests are proxied to Java. Started by the desktop shortcut. |
+| Vite | `127.0.0.1:8080` during development only | Hot-reload UI; API requests are proxied to the dev Java service. Not used by the desktop shortcut. |
 | PostgreSQL | `127.0.0.1:5432` by default | Persistent metadata and job history. |
 | Ollama (optional) | `127.0.0.1:11434` by default | Locally installed model catalog and inference/pull API. |
 

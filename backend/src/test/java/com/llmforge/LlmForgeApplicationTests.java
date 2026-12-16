@@ -53,7 +53,7 @@ class LlmForgeApplicationTests {
 
     @Test
     void allowsLocalUiOriginAndBlocksUnrelatedWebsites() throws Exception {
-        mvc.perform(get("/api/v1/system/health").header("Origin", "http://127.0.0.1:5173"))
+        mvc.perform(get("/api/v1/system/health").header("Origin", "http://127.0.0.1:8080"))
                 .andExpect(status().isOk())
                 .andExpect(header().exists("X-Trace-Id"));
         mvc.perform(get("/api/v1/system/health").header("Origin", "https://attacker.example"))

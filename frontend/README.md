@@ -1,6 +1,6 @@
 # React frontend
 
-The frontend is the local user's presentation layer. It is React 19 and strict TypeScript, built with Vite and styled with Tailwind utilities. React Router lazy-loads screens; TanStack Query manages server state; a typed Axios client calls only Java `/api/v1` routes; SSE and polling provide job updates. ECharts renders measured evaluation/benchmark comparisons. The production build is copied into Spring Boot static resources; the development Vite server uses `127.0.0.1:5173`.
+The frontend is the local user's presentation layer. It is React 19 and strict TypeScript, built with Vite and styled with Tailwind utilities. React Router lazy-loads screens; TanStack Query manages server state; a typed Axios client calls only Java `/api/v1` routes; SSE and polling provide job updates. ECharts renders measured evaluation/benchmark comparisons. The production build is copied into Spring Boot static resources and served alongside the API on `127.0.0.1:8080`. During development, Vite runs on port `8080` and proxies API requests to the Spring `dev` profile on port `8081`.
 
 ## User-facing use cases
 

@@ -16,13 +16,13 @@
 
 ### Real evaluation example
 
-One completed paired MMLU evaluation compared Qwen3-0.6B F16 with Q4_K_M on 50 sampled questions from a 500-question prepared set, with one repetition. The observed accuracy was 40% (20/50) and 36% (18/50), respectively; the paired difference was −4 percentage points with a 95% interval from −14 to +4 points. On that setup, mean latency was 1.59 s vs 0.79 s, generation throughput was 27.3 vs 48.8 tokens/s, file size fell 67.9%, and measured peak process RSS fell 27%. This is a small, single-run result; its quality interval includes zero and it does not establish a general model-quality conclusion. The saved run is [available in the local app](http://127.0.0.1:5173/jobs/c470f5f0-a23b-42f7-b8cd-8856429b52e6) when LLMForge is running on this machine.
+One completed paired MMLU evaluation compared Qwen3-0.6B F16 with Q4_K_M on 50 sampled questions from a 500-question prepared set, with one repetition. The observed accuracy was 40% (20/50) and 36% (18/50), respectively; the paired difference was −4 percentage points with a 95% interval from −14 to +4 points. On that setup, mean latency was 1.59 s vs 0.79 s, generation throughput was 27.3 vs 48.8 tokens/s, file size fell 67.9%, and measured peak process RSS fell 27%. This is a small, single-run result; its quality interval includes zero and it does not establish a general model-quality conclusion. The saved run is [available in the local app](http://127.0.0.1:8080/jobs/c470f5f0-a23b-42f7-b8cd-8856429b52e6) when LLMForge is running on this machine.
 
 ## Architecture at a glance
 
 ```mermaid
 flowchart LR
-    U[Local user] -->|browser| FE[React and TypeScript UI\nVite at 127.0.0.1:5173]
+    U[Local user] -->|browser| FE[React and TypeScript UI\nserved by Spring Boot at 127.0.0.1:8080]
     FE -->|versioned JSON API and SSE| BE[Java 21 / Spring Boot\n127.0.0.1:8080]
     BE -->|internal loopback API| PY[Python / FastAPI AI engine\n127.0.0.1:8001]
     BE <--> DB[(PostgreSQL\nmetadata, jobs, history)]
@@ -111,7 +111,7 @@ Double-click the **LLMForge** desktop shortcut, or run this from the repository 
 .\deployment\windows\start-llmforge.bat
 ```
 
-The app opens at [http://127.0.0.1:5173](http://127.0.0.1:5173). ITQAN starts its local AI engine, Java backend, and frontend; the browser UI uses the Java API on port `8080`. To stop ITQAN's owned services:
+The app opens at [http://127.0.0.1:8080](http://127.0.0.1:8080). ITQAN serves the frontend and Java API together on port `8080`, and starts the local AI engine privately on port `8001`. To stop ITQAN's owned services:
 
 ```powershell
 .\deployment\windows\stop-llmforge.bat
@@ -133,14 +133,14 @@ Optional integrations are set up only when you choose them:
 
 - If PowerShell says scripts are blocked, use the installer command above; its execution-policy bypass applies only to that command.
 - If setup cannot connect to PostgreSQL, confirm the service is running on `127.0.0.1:5432` and rerun the installer with the correct passwords. Keep `config.env` and the data folder between attempts.
-- If the shortcut cannot start the app, check `%LOCALAPPDATA%\LLMForge\startup-error.log` and the log files in the configured data folder. Common causes are occupied ports `5173`, `8080`, or `8001`, or PostgreSQL not running.
+- If the shortcut cannot start the app, check `%LOCALAPPDATA%\LLMForge\startup-error.log` and the log files in the configured data folder. Common causes are occupied ports `8080` or `8001`, or PostgreSQL not running.
 - For model-specific operation limits, use the compatibility reasons shown in Optimization Studio. Tool availability does not guarantee that every architecture fits the installed converter or the computer's memory.
 
 See the [complete Windows installation guide](docs/installation/windows.md) for configuration details and the [user guide](docs/user-guide/README.md) for workflow instructions. Clean-machine Windows installation and full release acceptance have not yet been confirmed on a separate computer.
 
 ### Frontend development mode
 
-The desktop shortcut starts the frontend automatically. For hot reload, start the platform and in another PowerShell window run:
+The desktop shortcut opens the packaged frontend served by Java. For hot reload, run the Java backend with the `dev` profile on port `8081`, then run the frontend dev server on port `8080`:
 
 ```powershell
 Set-Location .\frontend
@@ -148,7 +148,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies `/api` requests to the Java service on `127.0.0.1:8080`; it does not call the Python service directly.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080); Vite proxies `/api` requests to the Java service on `127.0.0.1:8081`. The packaged app serves both frontend and API from port `8080`.
 
 
 ## Development commands
