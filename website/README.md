@@ -13,7 +13,7 @@ The page is plain HTML, CSS, and JavaScript. Edit `index.html` and `assets/` dir
 
 ## Downloads
 
-The Windows buttons currently open the repository's GitHub Releases page. The repository's release workflow publishes `LLMForge-Windows.zip`; it does not currently create a standalone `.exe` installer. Update the button destinations if a future release changes its downloadable assets.
+The Windows buttons link directly to the latest GitHub Releases asset, `LLMForge-Windows.zip`. The release workflow publishes this ZIP; it does not create a standalone `.exe` installer. Update the asset path if a future release changes its filename.
 
 ## Local preview
 
