@@ -58,7 +58,11 @@ $copyLog = Join-Path $output 'copy.log'
     /XF '*.gguf' '*.safetensors' '*.onnx' '*.bin' '*.pt' '*.pth' '*.log' '*.pid' '*.lock' `
         '.env' '*.local.env' 'config.env' `
     /LOG:$copyLog | Out-Null
-if ($LASTEXITCODE -ge 8) { throw "Release source copy failed. See $copyLog" }
+$copyExitCode = $LASTEXITCODE
+if ($copyExitCode -ge 8) { throw "Release source copy failed with robocopy exit code $copyExitCode. See $copyLog" }
+# Robocopy uses exit codes 1–7 for successful copies with changes. Clear its
+# native exit code so PowerShell does not report the whole packaging script as failed.
+$global:LASTEXITCODE = 0
 
 $builtJar = Join-Path $backend 'target\llmforge-backend-0.1.0.jar'
 if (-not (Test-Path $builtJar)) { throw 'Built backend JAR was not found.' }
