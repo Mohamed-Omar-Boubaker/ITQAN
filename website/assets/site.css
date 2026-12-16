@@ -66,3 +66,30 @@
 .gear-illustration svg{width:92px;height:82px;filter:drop-shadow(0 0 13px rgba(33,159,255,.42))}
 .download-illustration svg{width:78px;height:76px;filter:drop-shadow(0 0 12px rgba(44,137,255,.45))}
 @media(max-width:680px){.install-section{padding:37px 0 54px}.install-section .section-heading{margin-bottom:24px}.install-section .section-heading h2{font-size:38px}.install-section .section-heading p{max-width:310px;font-size:14px}.install-steps.install-instructions{width:100%;gap:11px;padding-left:40px}.install-instructions:before{left:15px}.install-instructions>li.install-card{min-height:100px;grid-template-columns:minmax(0,1fr) 65px;gap:8px;padding:16px 12px 16px 16px;border-radius:17px}.install-instructions>li.install-card:before{left:-40px;width:32px;height:32px;border-width:2px;font-size:17px}.install-step-copy h3{font-size:14px}.install-step-copy p{font-size:11px}.install-illustration{min-height:60px}.install-illustration:before{width:66px;height:20px}.install-illustration:after{width:50px;height:13px}.install-illustration svg{width:64px;height:62px}.install-command{gap:5px}.install-command pre{padding:9px;font-size:9px;white-space:pre-wrap;overflow-wrap:anywhere}.install-command .copy-button{width:32px;height:32px}}
+/* Compact, fluid guide layout and capability summary */
+.install-section{padding:34px 0 52px}
+.install-section .section-heading{margin-bottom:22px}
+.install-section .section-heading h2{font-size:clamp(32px,4vw,46px)}
+.install-section .section-heading p{font-size:clamp(13px,1.5vw,17px)}
+.install-steps.install-instructions{width:min(100%,900px);gap:9px}
+.install-instructions:before{top:21px;bottom:21px}
+.install-instructions>li.install-card{min-height:78px;grid-template-columns:minmax(0,1fr) 100px;gap:12px;padding:11px 17px 11px 19px;border-radius:18px}
+.install-instructions>li.install-card:before{width:36px;height:36px;left:-76px;font-size:18px}
+.install-step-copy h3{font-size:15px}
+.install-step-copy p{margin-top:3px;font-size:12px;line-height:1.42}
+.install-illustration{min-height:58px}
+.install-illustration:before{width:88px;height:22px}
+.install-illustration:after{width:64px;height:15px}
+.install-illustration svg{width:78px;height:62px}
+.install-illustration.gear-illustration svg{width:70px;height:62px}
+.install-illustration.download-illustration svg{width:62px;height:60px}
+.install-command{margin-top:5px}
+.install-command pre{padding:8px 10px;font-size:10px}
+.install-command .copy-button{width:32px;height:32px}
+.install-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(100%,900px);margin:12px auto 0;padding-left:56px}
+.install-overview article{min-width:0;padding:10px 12px;border:1px solid rgba(74,102,190,.2);border-radius:12px;background:linear-gradient(115deg,rgba(12,27,62,.72),rgba(19,18,67,.66));box-shadow:inset 0 1px rgba(190,215,255,.035)}
+.install-overview article span{color:#55c9ff;font-size:9px;font-weight:800;letter-spacing:.12em}
+.install-overview article p{margin:4px 0 0;color:#c0cce5;font-size:10px;line-height:1.4}
+@media(max-width:760px){.install-instructions>li.install-card{grid-template-columns:minmax(0,1fr) 60px;gap:7px;padding:11px 10px 11px 14px}.install-instructions>li.install-card:before{left:-69px}.install-illustration svg{width:58px;height:52px}.install-illustration.gear-illustration svg{width:54px;height:52px}.install-illustration.download-illustration svg{width:48px;height:48px}.install-illustration:before{width:58px;height:17px}.install-illustration:after{width:42px;height:11px}.install-overview{grid-template-columns:1fr;gap:7px;padding-left:40px}.install-overview article{padding:9px 11px}.install-overview article p{font-size:10px}}
+@media(max-width:520px){.install-instructions.install-instructions{padding-left:35px}.install-instructions:before{left:12px}.install-instructions>li.install-card{grid-template-columns:minmax(0,1fr);padding:12px 13px;min-height:unset;border-radius:15px}.install-instructions>li.install-card:before{left:-36px;width:28px;height:28px;font-size:14px}.install-illustration{display:none}.install-step-copy h3{font-size:14px}.install-step-copy p{font-size:11px}.install-command pre{font-size:9px}.install-overview{padding-left:35px}}
+@media(max-height:760px) and (min-width:761px){.install-section{padding-top:22px;padding-bottom:30px}.install-section .section-heading{margin-bottom:14px}.install-section .section-heading h2{margin-top:8px;font-size:36px}.install-section .section-heading p{margin-top:2px}.install-steps.install-instructions{gap:6px}.install-instructions>li.install-card{min-height:64px;padding-block:7px}.install-step-copy h3{font-size:14px}.install-step-copy p{font-size:11px}.install-overview{margin-top:8px}.install-overview article{padding-block:7px}}
