@@ -29,7 +29,7 @@ export default function OllamaModelsPage() {
   const installOllamaMutation = useMutation({ mutationFn: installOllama, onSuccess: () => { void ollamaInstaller.refetch(); window.setTimeout(() => void status.refetch(), 2500) } })
   const models = useQuery({ queryKey: ['ollama', 'models'], queryFn: listOllamaModels, enabled: status.data?.available === true, refetchInterval: 30_000, retry: false })
   const detail = useQuery({ queryKey: ['ollama', 'show', selected], queryFn: () => showOllamaModel(selected), enabled: Boolean(selected), retry: false })
-  const preview = useMutation({ mutationFn: previewOllamaModel, onSuccess: (data) => setSelectedPullModel(data.name) })
+  const preview = useMutation({ mutationFn: previewOllamaModel, onSuccess: (data) => setSelectedPullModel(data.search_only ? '' : data.name) })
   const pull = useMutation({ mutationFn: pullOllamaModel, onSuccess: (job) => {
     void client.invalidateQueries({ queryKey: ['jobs'] }); navigate(`/jobs/${job.id}`)
   } })
@@ -76,7 +76,11 @@ export default function OllamaModelsPage() {
           <button type="submit" disabled={!name.trim() || preview.isPending || pull.isPending} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50">{preview.isPending ? 'Looking up…' : 'Preview model'}</button>
         </form>
         {preview.isError && <ErrorState error={preview.error} title="Could not find model information" />}
-        {preview.data && <div className="mt-4 rounded-lg border border-line bg-bg/70 p-4" aria-live="polite">
+        {preview.data?.search_only && <div className="mt-4 rounded-lg border border-line bg-bg/70 p-4" aria-live="polite">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-muted">Choose the official model name</p><h3 className="mt-1 text-lg font-semibold">{preview.data.title}</h3><p className="mt-1 text-sm text-muted">Ollama uses exact model IDs. Select a result to inspect its description, tags, and sizes before downloading.</p></div><a href={preview.data.library_url} target="_blank" rel="noreferrer" className="text-sm text-accent underline">Open search results</a></div>
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line">{(preview.data.suggestions ?? []).map((item) => <li key={item.name} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="font-medium">{item.name}</p><p className="text-xs text-muted">{item.label}</p></div><button type="button" disabled={preview.isPending} onClick={() => { setName(item.name); setSelectedPullModel(''); preview.mutate(item.name) }} className="shrink-0 rounded-md border border-line px-3 py-2 text-sm text-accent hover:bg-surface">Preview</button></li>)}</ul>
+        </div>}
+        {preview.data && !preview.data.search_only && <div className="mt-4 rounded-lg border border-line bg-bg/70 p-4" aria-live="polite">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><p className="text-xs uppercase tracking-wide text-muted">Ollama Library preview</p><h3 className="mt-1 text-lg font-semibold">{preview.data.title}</h3><p className="text-sm text-muted">Selected tag: <code>{preview.data.name}</code></p></div>
             <a href={preview.data.library_url} target="_blank" rel="noreferrer" className="text-sm text-accent underline">Open Ollama Library</a>

@@ -3,9 +3,12 @@ package com.llmforge.ai.client;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class AiEngineClient {
@@ -65,7 +68,18 @@ public class AiEngineClient {
     public JsonNode ollamaStatus() { return client.get().uri("/api/ollama/status").retrieve().body(JsonNode.class); }
     public JsonNode ollamaModels() { return client.get().uri("/api/ollama/models").retrieve().body(JsonNode.class); }
     public JsonNode ollamaShow(String name) { return client.post().uri("/api/ollama/show").body(Map.of("name", name)).retrieve().body(JsonNode.class); }
-    public JsonNode ollamaPreview(String name) { return client.post().uri("/api/ollama/preview").body(Map.of("name", name)).retrieve().body(JsonNode.class); }
+    public JsonNode ollamaPreview(String name) {
+        try {
+            return client.post().uri("/api/ollama/preview").body(Map.of("name", name)).retrieve().body(JsonNode.class);
+        } catch (HttpClientErrorException ex) {
+            String reason = ex.getStatusText();
+            try {
+                JsonNode error = new ObjectMapper().readTree(ex.getResponseBodyAsString());
+                reason = error.path("message").asText(reason);
+            } catch (Exception ignored) { }
+            throw new ResponseStatusException(ex.getStatusCode(), reason, ex);
+        }
+    }
     public JsonNode ollamaPull(String name, String jobId) {
         return client.post().uri("/api/ollama/pull").body(Map.of("name", name, "job_id", jobId)).retrieve().body(JsonNode.class);
     }

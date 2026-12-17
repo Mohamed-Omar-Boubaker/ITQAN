@@ -128,7 +128,18 @@ class OllamaClient:
             with httpx.Client(timeout=10.0, follow_redirects=True, headers={"User-Agent": "ITQAN model preview"}) as c:
                 response = c.get(url)
             if response.status_code == 404:
-                raise EngineError("OLLAMA_MODEL_NOT_FOUND", f"'{model}' was not found in the Ollama Library.", status=404)
+                suggestions = self._search_library(model)
+                if suggestions:
+                    return {
+                        "name": name,
+                        "title": f"Search results for {model}",
+                        "description": "Choose the exact model name from Ollama Library before reviewing its tags and download size.",
+                        "library_url": f"https://ollama.com/search?q={quote(model, safe='')}",
+                        "variants": [],
+                        "search_only": True,
+                        "suggestions": suggestions,
+                    }
+                raise EngineError("OLLAMA_MODEL_NOT_FOUND", f"No Ollama Library model matched '{model}'. Search by its exact library name, such as glm-4.7-flash.", status=404)
             response.raise_for_status()
             page = _LibraryPageParser()
             page.feed(response.text)
@@ -148,11 +159,40 @@ class OllamaClient:
                 "description": description,
                 "library_url": url,
                 "variants": variants[:60],
+                "search_only": False,
+                "suggestions": [],
             }
         except EngineError:
             raise
         except (httpx.HTTPError, ValueError) as e:
             raise EngineError("OLLAMA_CATALOG_UNAVAILABLE", "Could not read Ollama's public model information. Check your internet connection and try again.", details={"reason": str(e)}, status=502) from e
+
+    @staticmethod
+    def _search_library(query: str) -> list[dict[str, str]]:
+        """Find canonical Library names when a short input is incomplete or ambiguous."""
+        with httpx.Client(timeout=10.0, follow_redirects=True, headers={"User-Agent": "ITQAN model preview"}) as c:
+            response = c.get("https://ollama.com/search", params={"q": query})
+        response.raise_for_status()
+        page = _LibraryPageParser()
+        page.feed(response.text)
+        suggestions: list[dict[str, str]] = []
+        seen: set[str] = set()
+        for href, label in page.anchors:
+            path = unquote(urlsplit(href).path)
+            if not path.startswith("/library/"):
+                continue
+            model_name = path.removeprefix("/library/").strip("/")
+            if not model_name or ":" in model_name or not re.fullmatch(r"[A-Za-z0-9._/-]{1,128}", model_name):
+                continue
+            if model_name in seen:
+                continue
+            seen.add(model_name)
+            library_path = "/".join(quote(part, safe="._-") for part in model_name.split("/"))
+            suggestions.append({"name": model_name, "label": label or model_name,
+                                "library_url": f"https://ollama.com/library/{library_path}"})
+            if len(suggestions) >= 12:
+                break
+        return suggestions
 
     # ---- pull (needs internet; streamed) ----
     def pull(self, name: str, on_event: Callable[[dict[str, Any]], None], cancel: threading.Event) -> None:
